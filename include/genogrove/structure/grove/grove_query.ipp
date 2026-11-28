@@ -44,12 +44,14 @@ public:
 
     /**
      * @brief Check if one key or more overlaps the query in a specific index
-     * @return true at the first overlapping key; false if there is none or the
+     * @param query The query key to search for (e.g., genomic interval)
+     * @param index The index name (e.g., chromosome name) to search within
+     * @return true if one key or more overlaps; false if none does or the
      *         index doesn't exist
      * @note Faster than intersect() when only yes or no is needed: the search
      *       stops at the first hit and builds no result.
      */
-    [[nodiscard]] bool overlaps_any(const key_type& query, std::string_view index) {
+    [[nodiscard]] bool overlaps_any(const key_type& query, std::string_view index) const {
         detail::eager_resolver<key_type, data_type> res{};
         return detail::any_overlap(res, this->get_root(index), query);
     }
