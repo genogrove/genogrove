@@ -528,6 +528,25 @@ TEST_F(CLIIntersectE2ETest, GffIntersectUniquePrintsTheQueriesWithAHit) {
     }
 }
 
+TEST_F(CLIIntersectE2ETest, GffIntersectInvertPrintsTheQueryWithNoHit) {
+    // Only the query on chr2 overlaps no gene.
+    auto idx_result = run_command(cli(
+        "idx \"" + gff_target_path.string() + "\" -o \"" + tmp_gff_index.string() + "\""
+    ));
+    ASSERT_EQ(idx_result.exit_code, 0) << idx_result.output;
+    const std::string from_target = " -t \"" + gff_target_path.string() + "\"";
+    const std::string from_index = " -i \"" + tmp_gff_index.string() + "\"";
+
+    for (const fs::path& query : {query_path, gff_query_path}) {
+        for (const std::string& target : {from_target, from_index, from_index + " --in-place"}) {
+            const std::string command = cli("isec -v -q \"" + query.string() + "\"" + target);
+            auto result = run_command(command);
+            EXPECT_EQ(result.exit_code, 0) << command;
+            EXPECT_EQ(result.output, "chr2\t500\t600\n") << command;
+        }
+    }
+}
+
 TEST_F(CLIIntersectE2ETest, GffIntersectWithPrebuiltIndex) {
     // Build a GFF .gg, then intersect via -i — the .gg header tells intersect
     // it's a GFF payload so it dispatches to the GFF handler.
@@ -783,6 +802,36 @@ TEST_F(CLIIntersectHopsE2ETest, UniquePrintsEachQueryWithAHitOneTime) {
         EXPECT_EQ(result.exit_code, 0) << command;
         EXPECT_EQ(result.output, "chr1\t450\t650\nchr2\t250\t260\n") << command;
     }
+}
+
+TEST_F(CLIIntersectHopsE2ETest, InvertPrintsEachQueryWithNoHitOneTime) {
+    // Two hits, no hit, one hit, and a chromosome that the target does not have.
+    write_file(hops_query, "chr1\t450\t650\nchr1\t550\t560\nchr2\t250\t260\nchrX\t1\t2\n");
+    const std::string from_target = cli(
+        "isec --invert -q \"" + hops_query.string() + "\" -t \"" +
+        (test_data_dir / "target_links.bed").string() + "\"");
+
+    for (const std::string& command : {isec_hops("-v"), isec_hops("-v --in-place"), from_target}) {
+        auto result = run_command(command);
+        EXPECT_EQ(result.exit_code, 0) << command;
+        EXPECT_EQ(result.output, "chr1\t550\t560\nchrX\t1\t2\n") << command;
+    }
+}
+
+TEST_F(CLIIntersectHopsE2ETest, InvertIsRejectedWithUniqueHopsAndChain) {
+    write_file(hops_query, "chr1\t450\t650\n");
+    for (const std::string other : {"--hops 1", "--hops all", "--chain"}) {
+        auto result = run_command(isec_hops("--invert " + other));
+        EXPECT_NE(result.exit_code, 0) << other;
+        EXPECT_NE(result.output.find("--invert is not allowed with --hops or --chain"),
+                  std::string::npos)
+            << result.output;
+    }
+    auto result = run_command(isec_hops("-u -v"));
+    EXPECT_NE(result.exit_code, 0);
+    EXPECT_NE(result.output.find("--unique and --invert are not allowed together"),
+              std::string::npos)
+        << result.output;
 }
 
 TEST_F(CLIIntersectHopsE2ETest, UniqueIsRejectedWithHopsAndWithChain) {

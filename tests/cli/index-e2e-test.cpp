@@ -760,11 +760,14 @@ TEST_F(CLIIndexE2ETest, IndexMissingInputFails) {
 // ==========================================
 
 TEST_F(CLIIndexE2ETest, VersionFlagPrintsVersionAndExitsZero) {
-    auto result = run_command(cli("--version"));
-    EXPECT_EQ(result.exit_code, 0) << result.output;
-    // Prints "genogrove <major>.<minor>.<patch>".
-    EXPECT_NE(result.output.find("genogrove "), std::string::npos) << result.output;
-    EXPECT_NE(result.output.find('.'), std::string::npos) << result.output;
+    // -v is the version only with no subcommand; `isec -v` is --invert.
+    for (const std::string flag : {"--version", "-v"}) {
+        auto result = run_command(cli(flag));
+        EXPECT_EQ(result.exit_code, 0) << result.output;
+        // Prints "genogrove <major>.<minor>.<patch>".
+        EXPECT_NE(result.output.find("genogrove "), std::string::npos) << result.output;
+        EXPECT_NE(result.output.find('.'), std::string::npos) << result.output;
+    }
 }
 
 TEST_F(CLIIndexE2ETest, InvalidOptionValueFailsCleanly) {
