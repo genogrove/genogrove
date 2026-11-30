@@ -46,8 +46,9 @@ bool is_gff_or_gtf(gio::filetype t) {
 enum class direction { out, in, both };
 
 // What a row is: an overlap (pairs), an overlap with its chains (--chain), a
-// query with a hit (--unique), or a query with no hit (--invert).
-enum class row_mode { pairs, chain, unique, invert };
+// query with a hit (--unique), a query with no hit (--invert), or a query with
+// its number of hits (--count).
+enum class row_mode { pairs, chain, unique, invert, count };
 
 // --hops value: 0 = off (default), N = follow up to N edges, "all" = whole
 // connected component.
@@ -76,26 +77,29 @@ constexpr std::size_t HOPS_ALL = std::numeric_limits<std::size_t>::max();
 }
 
 // Throws on options that are not allowed together: --hops and --chain report
-// intervals of the index; --unique and --invert report queries.
+// intervals of the index; --unique, --invert and --count report queries.
 [[nodiscard]] row_mode parse_row_mode(const cxxopts::ParseResult& args) {
     const bool hops = parse_hops(args["hops"].as<std::string>()) > 0;
     const bool chain = args["chain"].as<bool>();
     const bool unique = args["unique"].as<bool>();
     const bool invert = args["invert"].as<bool>();
+    const bool count = args["count"].as<bool>();
     if (hops && chain) {
         throw std::runtime_error("Error: --chain and --hops are not supported together yet");
     }
-    if ((unique || invert) && (hops || chain)) {
-        throw std::runtime_error(std::string("Error: --") + (unique ? "unique" : "invert") +
-                                 " is not allowed with --hops or --chain");
+    if (unique + invert + count > 1) {
+        throw std::runtime_error("Error: only one of --unique, --invert and --count is allowed");
     }
-    if (unique && invert) {
-        throw std::runtime_error("Error: --unique and --invert are not allowed together");
+    if ((unique || invert || count) && (hops || chain)) {
+        throw std::runtime_error(
+            std::string("Error: --") + (unique ? "unique" : invert ? "invert" : "count") +
+            " is not allowed with --hops or --chain");
     }
     return chain ? row_mode::chain
            : unique ? row_mode::unique
            : invert ? row_mode::invert
-                    : row_mode::pairs;
+           : count ? row_mode::count
+                   : row_mode::pairs;
 }
 
 template <typename key_ptr>
@@ -247,8 +251,9 @@ void print_with_chains(grove_t& grove, const std::vector<key_ptr>& hits,
 //
 // With row_mode::chain, the output is that of print_with_chains. With
 // row_mode::unique, each query that has a hit is one row (its chrom, start,
-// end); with row_mode::invert, each query that has no hit. The hits are not
-// printed in these two modes.
+// end); with row_mode::invert, each query that has no hit; with
+// row_mode::count, each query with its number of hits as column 4. The hits
+// are not printed in these three modes.
 template <handlers::interval_queryable grove_t, typename print_fn>
 void run_intersect(grove_t& grove, const std::string& queryfile,
                    gio::filetype query_type, std::ostream& out, print_fn print,
@@ -275,6 +280,14 @@ void run_intersect(grove_t& grove, const std::string& queryfile,
         // once the temporary is destroyed at the end of the range expression.
         auto results = grove.intersect(iv, index);
         const auto& hits = results.get_keys();
+        if (mode == row_mode::count) {
+            std::string& row = rows.row();
+            append_query(row);
+            row += '\t';
+            row += std::to_string(hits.size());
+            rows.end_row();
+            return;
+        }
         if (mode == row_mode::chain) {
             print_with_chains(grove, hits, rows, print);
             return;
@@ -392,10 +405,18 @@ cxxopts::Options intersect::build_options() {
                       "the number of the member (not allowed with --hops)")
             ("u,unique", "Print each query that overlaps an interval one time "
                          "(chrom, start, end; 0-based, half-open), not one row for "
-                         "each overlap (not allowed with --invert, --hops or --chain)")
+                         "each overlap (not allowed with --invert, --count, --hops "
+                         "or --chain)")
             ("invert", "Print each query that overlaps no interval (chrom, start, "
                        "end; 0-based, half-open); the opposite of --unique (not "
-                       "allowed with --unique, --hops or --chain)")
+                       "allowed with --unique, --count, --hops or --chain)")
+            ("c,count", "Print each query one time with the number of intervals "
+                        "that it overlaps (chrom, start, end, count; 0-based, "
+                        "half-open); 0 if it overlaps none. In a GFF/GTF index each "
+                        "gene, transcript and exon is one interval, and an exon "
+                        "that transcripts share counts one time; the default "
+                        "output prints it one time for each transcript (not "
+                        "allowed with --unique, --invert, --hops or --chain)")
             ("h,help", "Print the help")
             ;
     options.parse_positional({"queryfile", "targetfile"});
