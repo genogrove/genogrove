@@ -45,6 +45,10 @@ bool is_gff_or_gtf(gio::filetype t) {
 // Which graph edges --hops follows from each overlapping interval.
 enum class direction { out, in, both };
 
+// What a row is: an overlap (pairs), an overlap with its chains (--chain), a
+// query with a hit (--unique), or a query with no hit (--invert).
+enum class row_mode { pairs, chain, unique, invert };
+
 // --hops value: 0 = off (default), N = follow up to N edges, "all" = whole
 // connected component.
 constexpr std::size_t HOPS_ALL = std::numeric_limits<std::size_t>::max();
@@ -69,6 +73,29 @@ constexpr std::size_t HOPS_ALL = std::numeric_limits<std::size_t>::max();
     if (s == "both") return direction::both;
     throw std::runtime_error(
         "Error: --direction must be one of out, in, both, got '" + s + "'");
+}
+
+// Throws on options that are not allowed together: --hops and --chain report
+// intervals of the index; --unique and --invert report queries.
+[[nodiscard]] row_mode parse_row_mode(const cxxopts::ParseResult& args) {
+    const bool hops = parse_hops(args["hops"].as<std::string>()) > 0;
+    const bool chain = args["chain"].as<bool>();
+    const bool unique = args["unique"].as<bool>();
+    const bool invert = args["invert"].as<bool>();
+    if (hops && chain) {
+        throw std::runtime_error("Error: --chain and --hops are not supported together yet");
+    }
+    if ((unique || invert) && (hops || chain)) {
+        throw std::runtime_error(std::string("Error: --") + (unique ? "unique" : "invert") +
+                                 " is not allowed with --hops or --chain");
+    }
+    if (unique && invert) {
+        throw std::runtime_error("Error: --unique and --invert are not allowed together");
+    }
+    return chain ? row_mode::chain
+           : unique ? row_mode::unique
+           : invert ? row_mode::invert
+                    : row_mode::pairs;
 }
 
 template <typename key_ptr>
@@ -218,13 +245,14 @@ void print_with_chains(grove_t& grove, const std::vector<key_ptr>& hits,
 //   <query chrom> <start> <end> <TAB> <seed row> <TAB> <reached row> <TAB> <hops>
 // The query columns are 0-based half-open like the BED-style payload rows.
 //
-// With `chain`, the output is that of print_with_chains. With `unique`, each
-// query that has a hit is one row (its chrom, start, end); the hits are not
-// printed.
+// With row_mode::chain, the output is that of print_with_chains. With
+// row_mode::unique, each query that has a hit is one row (its chrom, start,
+// end); with row_mode::invert, each query that has no hit. The hits are not
+// printed in these two modes.
 template <handlers::interval_queryable grove_t, typename print_fn>
 void run_intersect(grove_t& grove, const std::string& queryfile,
                    gio::filetype query_type, std::ostream& out, print_fn print,
-                   bool chain, bool unique, std::size_t max_hops = 0,
+                   row_mode mode, std::size_t max_hops = 0,
                    direction dir = direction::both) {
     subcalls::row_writer rows(out);
     auto handle = [&](gdt::interval iv, const std::string& index) {
@@ -235,8 +263,8 @@ void run_intersect(grove_t& grove, const std::string& queryfile,
             row += '\t';
             row += std::to_string(iv.get_end() + 1);
         };
-        if (unique) {
-            if (grove.overlaps_any(iv, index)) {
+        if (mode == row_mode::unique || mode == row_mode::invert) {
+            if (grove.overlaps_any(iv, index) == (mode == row_mode::unique)) {
                 append_query(rows.row());
                 rows.end_row();
             }
@@ -247,7 +275,7 @@ void run_intersect(grove_t& grove, const std::string& queryfile,
         // once the temporary is destroyed at the end of the range expression.
         auto results = grove.intersect(iv, index);
         const auto& hits = results.get_keys();
-        if (chain) {
+        if (mode == row_mode::chain) {
             print_with_chains(grove, hits, rows, print);
             return;
         }
@@ -299,7 +327,7 @@ template <typename payload_t, typename print_fn>
 void query_index(const std::string& index_path, std::ifstream& in, bool in_place,
                  std::streamoff data_offset, const std::string& queryfile,
                  gio::filetype query_filetype, std::ostream& out, print_fn print,
-                 bool chain, bool unique, std::size_t max_hops, direction dir) {
+                 row_mode mode, std::size_t max_hops, direction dir) {
     if(in_place) {
         // grove_view only knows the edges of blocks it has paged in, and the
         // .gg directory carries no edge total, so an index built without
@@ -315,7 +343,7 @@ void query_index(const std::string& index_path, std::ifstream& in, bool in_place
         }
         auto grove = ggs::grove_view<gdt::interval, payload_t, std::string>::open(
             index_path, data_offset);
-        run_intersect(grove, queryfile, query_filetype, out, print, chain, unique, max_hops, dir);
+        run_intersect(grove, queryfile, query_filetype, out, print, mode, max_hops, dir);
     } else {
         auto grove = ggs::grove<gdt::interval, payload_t, std::string>::deserialize(in);
         // A BED index built without --links, or a GFF index from a file with
@@ -326,7 +354,7 @@ void query_index(const std::string& index_path, std::ifstream& in, bool in_place
                 " (build the index with 'idx --links', or from a GFF/GTF file "
                 "with gene and transcript lines)");
         }
-        run_intersect(grove, queryfile, query_filetype, out, print, chain, unique, max_hops, dir);
+        run_intersect(grove, queryfile, query_filetype, out, print, mode, max_hops, dir);
     }
 }
 
@@ -364,7 +392,10 @@ cxxopts::Options intersect::build_options() {
                       "the number of the member (not allowed with --hops)")
             ("u,unique", "Print each query that overlaps an interval one time "
                          "(chrom, start, end; 0-based, half-open), not one row for "
-                         "each overlap (not allowed with --hops or --chain)")
+                         "each overlap (not allowed with --invert, --hops or --chain)")
+            ("invert", "Print each query that overlaps no interval (chrom, start, "
+                       "end; 0-based, half-open); the opposite of --unique (not "
+                       "allowed with --unique, --hops or --chain)")
             ("h,help", "Print the help")
             ;
     options.parse_positional({"queryfile", "targetfile"});
@@ -452,22 +483,15 @@ void intersect::validate(const cxxopts::ParseResult& args) {
     if(hops && !has_index) {
         throw std::runtime_error("Error: --hops requires a prebuilt index (-i)");
     }
-    if(hops && args["chain"].as<bool>()) {
-        throw std::runtime_error("Error: --chain and --hops are not supported together yet");
-    }
-    // --hops and --chain report intervals of the index, --unique reports queries.
-    if(args["unique"].as<bool>() && (hops || args["chain"].as<bool>())) {
-        throw std::runtime_error("Error: --unique is not allowed with --hops or --chain");
-    }
-    // Called for its throw on an invalid value; execute() parses it again.
+    // Called for their throw on an invalid value; execute() parses them again.
+    static_cast<void>(parse_row_mode(args));
     static_cast<void>(parse_direction(args["direction"].as<std::string>()));
 }
 
 void intersect::execute(const cxxopts::ParseResult& args) {
     const std::string queryfile = args["queryfile"].as<std::string>();
     const int k = args["k"].as<int>();
-    const bool chain = args["chain"].as<bool>();
-    const bool unique = args["unique"].as<bool>();
+    const row_mode mode = parse_row_mode(args);
 
     // Output stream: either stdout (default) or a user-specified file. A file is
     // written beside its destination and only moved over it by commit() at the
@@ -512,13 +536,11 @@ void intersect::execute(const cxxopts::ParseResult& args) {
         if(header.payload_type == gio::gg_payload_type::BED) {
             query_index<gio::bed_entry>(index_path, in, in_place, data_offset,
                                         queryfile, query_filetype, *outputStream,
-                                        handlers::bed::print_bed_result, chain, unique, max_hops,
-                                        dir);
+                                        handlers::bed::print_bed_result, mode, max_hops, dir);
         } else {  // GFF — gg_header::read() rejects any other value
             query_index<gio::gff_entry>(index_path, in, in_place, data_offset,
                                         queryfile, query_filetype, *outputStream,
-                                        handlers::gff::print_gff_result, chain, unique, max_hops,
-                                        dir);
+                                        handlers::gff::print_gff_result, mode, max_hops, dir);
         }
     } else {
         const std::string targetfile = args["targetfile"].as<std::string>();
@@ -529,12 +551,12 @@ void intersect::execute(const cxxopts::ParseResult& args) {
             ggs::grove<gdt::interval, gio::bed_entry, std::string> grove(k);
             handlers::bed::grove_insert(grove, targetfile);
             run_intersect(grove, queryfile, query_filetype, *outputStream,
-                          handlers::bed::print_bed_result, chain, unique);
+                          handlers::bed::print_bed_result, mode);
         } else if(is_gff_or_gtf(target_filetype)) {
             ggs::grove<gdt::interval, gio::gff_entry, std::string> grove(k);
             handlers::gff::grove_insert(grove, targetfile);
             run_intersect(grove, queryfile, query_filetype, *outputStream,
-                          handlers::gff::print_gff_result, chain, unique);
+                          handlers::gff::print_gff_result, mode);
         } else {
             throw std::runtime_error(
                 "Error: unsupported target format (only BED, GFF, and GTF are supported)");
