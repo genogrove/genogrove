@@ -75,6 +75,29 @@ constexpr std::size_t HOPS_ALL = std::numeric_limits<std::size_t>::max();
         "Error: --direction must be one of out, in, both, got '" + s + "'");
 }
 
+// Throws on options that are not allowed together: --hops and --chain report
+// intervals of the index; --unique and --invert report queries.
+[[nodiscard]] row_mode parse_row_mode(const cxxopts::ParseResult& args) {
+    const bool hops = parse_hops(args["hops"].as<std::string>()) > 0;
+    const bool chain = args["chain"].as<bool>();
+    const bool unique = args["unique"].as<bool>();
+    const bool invert = args["invert"].as<bool>();
+    if (hops && chain) {
+        throw std::runtime_error("Error: --chain and --hops are not supported together yet");
+    }
+    if ((unique || invert) && (hops || chain)) {
+        throw std::runtime_error(std::string("Error: --") + (unique ? "unique" : "invert") +
+                                 " is not allowed with --hops or --chain");
+    }
+    if (unique && invert) {
+        throw std::runtime_error("Error: --unique and --invert are not allowed together");
+    }
+    return chain ? row_mode::chain
+           : unique ? row_mode::unique
+           : invert ? row_mode::invert
+                    : row_mode::pairs;
+}
+
 template <typename key_ptr>
 constexpr bool has_gff_payload =
     std::is_same_v<std::remove_cvref_t<decltype(std::declval<key_ptr>()->get_data())>,
@@ -222,9 +245,10 @@ void print_with_chains(grove_t& grove, const std::vector<key_ptr>& hits,
 //   <query chrom> <start> <end> <TAB> <seed row> <TAB> <reached row> <TAB> <hops>
 // The query columns are 0-based half-open like the BED-style payload rows.
 //
-// With row_mode::chain, the output is that of print_with_chains. With `unique`,
-// each query that has a hit is one row (its chrom, start, end); with `invert`,
-// each query that has no hit. The hits are not printed in these two modes.
+// With row_mode::chain, the output is that of print_with_chains. With
+// row_mode::unique, each query that has a hit is one row (its chrom, start,
+// end); with row_mode::invert, each query that has no hit. The hits are not
+// printed in these two modes.
 template <handlers::interval_queryable grove_t, typename print_fn>
 void run_intersect(grove_t& grove, const std::string& queryfile,
                    gio::filetype query_type, std::ostream& out, print_fn print,
@@ -368,10 +392,10 @@ cxxopts::Options intersect::build_options() {
                       "the number of the member (not allowed with --hops)")
             ("u,unique", "Print each query that overlaps an interval one time "
                          "(chrom, start, end; 0-based, half-open), not one row for "
-                         "each overlap (not allowed with --hops or --chain)")
-            ("v,invert", "Print each query that overlaps no interval (chrom, start, "
-                         "end; 0-based, half-open); the opposite of --unique (not "
-                         "allowed with --unique, --hops or --chain)")
+                         "each overlap (not allowed with --invert, --hops or --chain)")
+            ("invert", "Print each query that overlaps no interval (chrom, start, "
+                       "end; 0-based, half-open); the opposite of --unique (not "
+                       "allowed with --unique, --hops or --chain)")
             ("h,help", "Print the help")
             ;
     options.parse_positional({"queryfile", "targetfile"});
@@ -459,32 +483,15 @@ void intersect::validate(const cxxopts::ParseResult& args) {
     if(hops && !has_index) {
         throw std::runtime_error("Error: --hops requires a prebuilt index (-i)");
     }
-    if(hops && args["chain"].as<bool>()) {
-        throw std::runtime_error("Error: --chain and --hops are not supported together yet");
-    }
-    // --hops and --chain report intervals of the index; --unique and --invert
-    // report queries.
-    for(const std::string option : {"unique", "invert"}) {
-        if(args[option].as<bool>() && (hops || args["chain"].as<bool>())) {
-            throw std::runtime_error("Error: --" + option +
-                                     " is not allowed with --hops or --chain");
-        }
-    }
-    if(args["unique"].as<bool>() && args["invert"].as<bool>()) {
-        throw std::runtime_error("Error: --unique and --invert are not allowed together");
-    }
-    // Called for its throw on an invalid value; execute() parses it again.
+    // Called for their throw on an invalid value; execute() parses them again.
+    static_cast<void>(parse_row_mode(args));
     static_cast<void>(parse_direction(args["direction"].as<std::string>()));
 }
 
 void intersect::execute(const cxxopts::ParseResult& args) {
     const std::string queryfile = args["queryfile"].as<std::string>();
     const int k = args["k"].as<int>();
-    // validate() allows only one of the three.
-    const row_mode mode = args["chain"].as<bool>()    ? row_mode::chain
-                          : args["unique"].as<bool>() ? row_mode::unique
-                          : args["invert"].as<bool>() ? row_mode::invert
-                                                      : row_mode::pairs;
+    const row_mode mode = parse_row_mode(args);
 
     // Output stream: either stdout (default) or a user-specified file. A file is
     // written beside its destination and only moved over it by commit() at the

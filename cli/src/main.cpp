@@ -65,8 +65,7 @@ int main(int argc, char** argv) {
         // parse the commandline arguments
         auto args = options.parse(argc, argv);
 
-        // Only with no subcommand: a subcommand can have its own -v (isec).
-        if(args.count("version") && !args.count("subcall")) {
+        if(args.count("version")) {
             std::cout << "genogrove " << genogrove_VERSION_MAJOR << "."
                       << genogrove_VERSION_MINOR << "." << genogrove_VERSION_PATCH << "\n";
             return 0;

@@ -760,8 +760,8 @@ TEST_F(CLIIndexE2ETest, IndexMissingInputFails) {
 // ==========================================
 
 TEST_F(CLIIndexE2ETest, VersionFlagPrintsVersionAndExitsZero) {
-    // -v is the version only with no subcommand; `isec -v` is --invert.
-    for (const std::string flag : {"--version", "-v"}) {
+    // -v is the version at each position: no subcommand can use it.
+    for (const std::string flag : {"--version", "-v", "isec -v", "-v isec", "idx -v"}) {
         auto result = run_command(cli(flag));
         EXPECT_EQ(result.exit_code, 0) << result.output;
         // Prints "genogrove <major>.<minor>.<patch>".
