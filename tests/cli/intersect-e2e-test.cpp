@@ -668,6 +668,17 @@ TEST_F(CLIIntersectE2ETest, VcfQueryInvertPrintsTheVariantWithNoHit) {
     EXPECT_EQ(result.output, "chr2\t549\t550\n") << result.output;
 }
 
+TEST_F(CLIIntersectE2ETest, VcfQueryCountPrintsEachVariantWithItsNumberOfHits) {
+    auto result = run_command(cli(
+        "isec -c -q \"" + vcf_query_path.string() +
+        "\" -t \"" + target_path.string() + "\""
+    ));
+    EXPECT_EQ(result.exit_code, 0) << result.output;
+    EXPECT_EQ(result.output,
+              "chr1\t199\t200\t1\nchr1\t300\t304\t1\nchr1\t849\t850\t1\nchr2\t549\t550\t0\n")
+        << result.output;
+}
+
 TEST_F(CLIIntersectE2ETest, VcfQueryAgainstGffTarget) {
     // VCF query, GFF target -> GFF-format output rows. Same overlaps land on
     // gene1 (chr1 101-500) and gene2 (chr1 601-900); chr2 misses gene3.
@@ -876,7 +887,8 @@ TEST_F(CLIIntersectHopsE2ETest, QueryModesAreRejectedWithHopsChainAndEachOther) 
                 << result.output;
         }
     }
-    for (const std::string pair : {"-u --invert", "-u -c", "--invert -c"}) {
+    for (const std::string pair :
+         {"-u --invert", "-u -c", "--invert -c", "-u --invert -c", "-u -c --hops 1"}) {
         auto result = run_command(isec_hops(pair));
         EXPECT_NE(result.exit_code, 0) << pair;
         EXPECT_NE(result.output.find("only one of --unique, --invert and --count is allowed"),
@@ -1026,6 +1038,10 @@ TEST_F(CLIIntersectHopsE2ETest, HopsLeavesTheChainOfATranscriptAtASharedExon) {
         EXPECT_EQ(result.exit_code, 0) << result.output;
         EXPECT_EQ(result.output, t3 + "\n" + a + "\n" + g1 + "\n" + t1 + "\n" + a + "\n")
             << "mode:" << mode;
+
+        // --count is the number of keys: the shared exon counts one time.
+        result = run_command(isec_hops("-c" + mode));
+        EXPECT_EQ(result.output, "chr1\t149\t151\t4\n") << "mode:" << mode;
 
         // With --hops, each reached row is printed once: after the first row
         // of the exon. Its second row has nothing after it.

@@ -87,14 +87,13 @@ constexpr std::size_t HOPS_ALL = std::numeric_limits<std::size_t>::max();
     if (hops && chain) {
         throw std::runtime_error("Error: --chain and --hops are not supported together yet");
     }
+    if (unique + invert + count > 1) {
+        throw std::runtime_error("Error: only one of --unique, --invert and --count is allowed");
+    }
     if ((unique || invert || count) && (hops || chain)) {
         throw std::runtime_error(
             std::string("Error: --") + (unique ? "unique" : invert ? "invert" : "count") +
             " is not allowed with --hops or --chain");
-    }
-    if (unique + invert + count > 1) {
-        throw std::runtime_error(
-            "Error: only one of --unique, --invert and --count is allowed");
     }
     return chain ? row_mode::chain
            : unique ? row_mode::unique
@@ -414,8 +413,10 @@ cxxopts::Options intersect::build_options() {
             ("c,count", "Print each query one time with the number of intervals "
                         "that it overlaps (chrom, start, end, count; 0-based, "
                         "half-open); 0 if it overlaps none. In a GFF/GTF index each "
-                        "gene, transcript and exon is one interval (not allowed "
-                        "with --unique, --invert, --hops or --chain)")
+                        "gene, transcript and exon is one interval, and an exon "
+                        "that transcripts share counts one time; the default "
+                        "output prints it one time for each transcript (not "
+                        "allowed with --unique, --invert, --hops or --chain)")
             ("h,help", "Print the help")
             ;
     options.parse_positional({"queryfile", "targetfile"});
