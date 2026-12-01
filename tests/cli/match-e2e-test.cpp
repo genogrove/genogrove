@@ -8,12 +8,13 @@
 
 // standard
 #include <filesystem>
+#include <fstream>
 #include <sstream>
 #include <string>
 #include <utility>
 #include <vector>
 
-#include "e2e_test.hpp"
+#include "cli_test.hpp"
 
 namespace fs = std::filesystem;
 
@@ -54,7 +55,7 @@ protected:
     fs::path output;
 
     void SetUp() override {
-        CLIE2ETest::SetUp();
+        ASSERT_NO_FATAL_FAILURE(CLIE2ETest::SetUp());
         gtf = tmp_dir / "test.gtf";
         index = tmp_dir / "test.gg";
         query = tmp_dir / "query.bed";
@@ -202,8 +203,8 @@ TEST_F(CLIMatchE2ETest, AMalformedQueryLineIsAnError) {
 
 TEST_F(CLIMatchE2ETest, AChainWithNoStrandIsNotChecked) {
     // A BED4 target has no strand column: a query of any strand is compared.
-    const fs::path bed = tmp_dir /"genogrove_match_nostrand.bed";
-    const fs::path links = tmp_dir /"genogrove_match_nostrand.tsv";
+    const fs::path bed = tmp_dir / "genogrove_match_nostrand.bed";
+    const fs::path links = tmp_dir / "genogrove_match_nostrand.tsv";
     write_file(bed, "chr1\t100\t500\ta\nchr1\t600\t900\tb\nchr2\t100\t200\tc\n");
     write_file(links, "c\ta\tfirst:c1\na\tb\tnext:c1\n");
     auto idx = run_command(cli("idx \"" + bed.string() + "\" --links \"" + links.string() +
@@ -212,8 +213,6 @@ TEST_F(CLIMatchE2ETest, AChainWithNoStrandIsNotChecked) {
 
     EXPECT_EQ(match(bed12("r", '+', {{100, 500}, {600, 900}})), "r\tc1\tfull\t2/2\n");
     EXPECT_EQ(match(bed12("r", '-', {{100, 500}, {600, 900}})), "r\tc1\tfull\t2/2\n");
-    fs::remove(bed);
-    fs::remove(links);
 }
 
 TEST_F(CLIMatchE2ETest, StrandMustAgreeUnlessTheQueryHasNone) {
@@ -240,7 +239,7 @@ TEST_F(CLIMatchE2ETest, AUserChainOnABedIndex) {
     // target_links.bed: geneA chr1:100-500, geneB chr1:600-900, geneC chr2:200-400.
     // geneC starts the chain c1: geneA, geneB.
     const fs::path data = fs::current_path() / "cli" / "data" / "target_links.bed";
-    const fs::path links = tmp_dir /"genogrove_match_links.tsv";
+    const fs::path links = tmp_dir / "genogrove_match_links.tsv";
     write_file(links, "geneC\tgeneA\tfirst:c1\ngeneA\tgeneB\tnext:c1\n");
     auto idx = run_command(cli("idx \"" + data.string() + "\" --links \"" + links.string() +
                                "\" -o \"" + index.string() + "\""));
@@ -248,7 +247,6 @@ TEST_F(CLIMatchE2ETest, AUserChainOnABedIndex) {
 
     EXPECT_EQ(match(bed12("r", '.', {{100, 500}, {600, 900}})), "r\tc1\tfull\t2/2\n");
     EXPECT_EQ(match(bed12("r", '.', {{600, 900}})), "r\tc1\tcontained\t1/1\n");
-    fs::remove(links);
 }
 
 TEST_F(CLIMatchE2ETest, WritesToAnOutputFile) {

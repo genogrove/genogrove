@@ -3,8 +3,8 @@
  * See the LICENSE file in the root of the repository for more information.
  */
 
-#ifndef GENOGROVE_TEST_CLI_E2E_TEST_HPP
-#define GENOGROVE_TEST_CLI_E2E_TEST_HPP
+#ifndef GENOGROVE_TEST_CLI_TEST_HPP
+#define GENOGROVE_TEST_CLI_TEST_HPP
 
 #include <gtest/gtest.h>
 
@@ -12,6 +12,7 @@
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
+#include <iterator>
 #include <string>
 #ifndef _WIN32
 #include <sys/wait.h>
@@ -54,6 +55,11 @@ inline void write_file(const std::filesystem::path& path, const std::string& con
     std::ofstream(path) << content;
 }
 
+inline std::string read_all(const std::filesystem::path& path) {
+    std::ifstream in(path, std::ios::binary);
+    return std::string(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
+}
+
 // Each test has its own directory, so tests that run as separate processes at
 // the same time (ctest -j) do not read or delete the files of each other.
 class TempDirTest : public ::testing::Test {
@@ -84,4 +90,4 @@ protected:
     std::string cli(const std::string& args) { return "\"" + cli_path + "\" " + args; }
 };
 
-#endif // GENOGROVE_TEST_CLI_E2E_TEST_HPP
+#endif // GENOGROVE_TEST_CLI_TEST_HPP

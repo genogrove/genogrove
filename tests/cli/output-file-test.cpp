@@ -15,7 +15,7 @@
 #include <stdexcept>
 #include <string>
 
-#include "e2e_test.hpp"
+#include "cli_test.hpp"
 
 // cli
 #include <output_file.hpp>
@@ -23,11 +23,6 @@
 namespace fs = std::filesystem;
 
 namespace {
-std::string read_all(const fs::path& path) {
-    std::ifstream in(path, std::ios::binary);
-    return std::string(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
-}
-
 void write_all(const fs::path& path, const std::string& content) {
     std::ofstream out(path, std::ios::binary);
     out << content;

@@ -13,13 +13,12 @@
 
 // standard
 #include <filesystem>
-#include <fstream>
 #include <string>
 #include <string_view>
 #include <utility>
 #include <vector>
 
-#include "e2e_test.hpp"
+#include "cli_test.hpp"
 
 // genogrove
 #include <genogrove/data_type/interval.hpp>

@@ -11,7 +11,7 @@
 #include <fstream>
 #include <sstream>
 
-#include "e2e_test.hpp"
+#include "cli_test.hpp"
 
 // genogrove
 #include <genogrove/structure/grove/grove.hpp>
