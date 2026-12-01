@@ -11,6 +11,8 @@
 #include <fstream>
 #include <sstream>
 
+#include "e2e_test.hpp"
+
 // genogrove
 #include <genogrove/structure/grove/grove.hpp>
 #include <genogrove/data_type/interval.hpp>
@@ -46,7 +48,7 @@ void bed_intersect(grove_t& grove, const std::string& queryfile, std::ostream& o
 // Test Fixture
 // ==========================================
 
-class CLIIntersectTest : public ::testing::Test {
+class CLIIntersectTest : public TempDirTest {
 protected:
     fs::path test_data_dir;
     fs::path target_path;
@@ -54,16 +56,11 @@ protected:
     fs::path tmp_output;
 
     void SetUp() override {
+        TempDirTest::SetUp();
         test_data_dir = fs::current_path() / "cli" / "data";
         target_path = test_data_dir / "target.bed";
         query_path = test_data_dir / "query.bed";
-        tmp_output = fs::temp_directory_path() / "genogrove_cli_test_output.bed";
-    }
-
-    void TearDown() override {
-        if(fs::exists(tmp_output)) {
-            fs::remove(tmp_output);
-        }
+        tmp_output = tmp_dir / "test_output.bed";
     }
 
     // Helper to parse cxxopts arguments from a vector of strings

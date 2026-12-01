@@ -15,6 +15,8 @@
 #include <stdexcept>
 #include <string>
 
+#include "e2e_test.hpp"
+
 // cli
 #include <output_file.hpp>
 
@@ -38,17 +40,9 @@ size_t entries_in(const fs::path& dir) {
 }
 }  // namespace
 
-class CLIOutputFileTest : public ::testing::Test {
+class CLIOutputFileTest : public TempDirTest {
 protected:
-    fs::path dir;
-
-    void SetUp() override {
-        dir = fs::temp_directory_path() / "genogrove_output_file_test";
-        fs::remove_all(dir);
-        fs::create_directories(dir);
-    }
-
-    void TearDown() override { fs::remove_all(dir); }
+    const fs::path& dir = tmp_dir;
 };
 
 // ==========================================
