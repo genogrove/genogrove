@@ -13,11 +13,12 @@
 
 // standard
 #include <filesystem>
-#include <fstream>
 #include <string>
 #include <string_view>
 #include <utility>
 #include <vector>
+
+#include "cli_test.hpp"
 
 // genogrove
 #include <genogrove/data_type/interval.hpp>
@@ -35,18 +36,13 @@ namespace gio = genogrove::io;
 
 namespace {
 using gff_grove = ggs::grove<gdt::interval, gio::gff_entry, std::string>;
-
-void write_file(const fs::path& p, const std::string& content) {
-    std::ofstream out(p);
-    out << content;
-}
 } // namespace
 
 // ==========================================
 // Test Fixture
 // ==========================================
 
-class CLIGffHandlerTest : public ::testing::Test {
+class CLIGffHandlerTest : public TempDirTest {
 protected:
     fs::path test_data_dir;
     fs::path target_path;  // target.gff: gene1 chr1 101-500, gene2 chr1 601-900, gene3 chr2 201-400
@@ -54,19 +50,12 @@ protected:
     fs::path tmp_links;
 
     void SetUp() override {
+        TempDirTest::SetUp();
         test_data_dir = fs::current_path() / "cli" / "data";
         target_path = test_data_dir / "target.gff";
-        tmp_gff = fs::temp_directory_path() / "genogrove_cli_gff_test.gff";
-        tmp_links = fs::temp_directory_path() / "genogrove_cli_gff_test_links.tsv";
+        tmp_gff = tmp_dir / "test.gff";
+        tmp_links = tmp_dir / "test_links.tsv";
         ASSERT_TRUE(fs::exists(target_path)) << target_path;
-    }
-
-    void TearDown() override {
-        for (const auto& p : {tmp_gff, tmp_links}) {
-            if (fs::exists(p)) {
-                fs::remove(p);
-            }
-        }
     }
 };
 

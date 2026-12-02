@@ -7,66 +7,20 @@
 #include <gtest/gtest.h>
 
 // standard
-#include <array>
-#include <cstdio>
-#include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <string>
-#ifndef _WIN32
-#include <sys/wait.h>
-#endif
+
+#include "cli_test.hpp"
 
 namespace fs = std::filesystem;
-
-// GENOGROVE_CLI_PATH is passed as a compile definition from CMake
-#ifndef GENOGROVE_CLI_PATH
-#error "GENOGROVE_CLI_PATH must be defined"
-#endif
-
-// ==========================================
-// Helper: run a command and capture stdout + exit code
-// ==========================================
-
-struct CmdResult {
-    std::string output;
-    int exit_code;
-};
-
-CmdResult run_command(const std::string& cmd) {
-    CmdResult result;
-    // Redirect stderr to stdout so we capture everything
-    std::string full_cmd = cmd + " 2>&1";
-    std::array<char, 4096> buffer;
-    result.output.clear();
-
-    // popen/pclose are POSIX, not ISO C++. This e2e test targets the
-    // Linux/macOS CI matrix only; an MSVC build would need _popen/_pclose
-    // (and the WIFEXITED decoding below is already guarded for _WIN32).
-    FILE* pipe = popen(full_cmd.c_str(), "r");
-    if(!pipe) {
-        result.exit_code = -1;
-        return result;
-    }
-    while(fgets(buffer.data(), buffer.size(), pipe) != nullptr) {
-        result.output += buffer.data();
-    }
-    int status = pclose(pipe);
-#ifdef _WIN32
-    result.exit_code = status;
-#else
-    result.exit_code = WIFEXITED(status) ? WEXITSTATUS(status) : -1;
-#endif
-    return result;
-}
 
 // ==========================================
 // Test Fixture
 // ==========================================
 
-class CLIIntersectE2ETest : public ::testing::Test {
+class CLIIntersectE2ETest : public CLIE2ETest {
 protected:
-    std::string cli_path;
     fs::path test_data_dir;
     fs::path target_path;
     fs::path query_path;
@@ -78,39 +32,22 @@ protected:
     fs::path tmp_gff_index;
 
     void SetUp() override {
-        cli_path = GENOGROVE_CLI_PATH;
+        ASSERT_NO_FATAL_FAILURE(CLIE2ETest::SetUp());
         test_data_dir = fs::current_path() / "cli" / "data";
         target_path = test_data_dir / "target.bed";
         query_path = test_data_dir / "query.bed";
         gff_target_path = test_data_dir / "target.gff";
         gff_query_path = test_data_dir / "query.gff";
         vcf_query_path = test_data_dir / "query.vcf";
-        tmp_output = fs::temp_directory_path() / "genogrove_e2e_test_output.bed";
-        tmp_index = fs::temp_directory_path() / "genogrove_e2e_test_index.gg";
-        tmp_gff_index = fs::temp_directory_path() / "genogrove_e2e_test_index_gff.gg";
+        tmp_output = tmp_dir / "test_output.bed";
+        tmp_index = tmp_dir / "test_index.gg";
+        tmp_gff_index = tmp_dir / "test_index_gff.gg";
 
-        ASSERT_TRUE(fs::exists(cli_path)) << "CLI binary not found: " << cli_path;
         ASSERT_TRUE(fs::exists(target_path)) << "Target test data not found: " << target_path;
         ASSERT_TRUE(fs::exists(query_path)) << "Query test data not found: " << query_path;
         ASSERT_TRUE(fs::exists(gff_target_path)) << "GFF target test data not found: " << gff_target_path;
         ASSERT_TRUE(fs::exists(gff_query_path)) << "GFF query test data not found: " << gff_query_path;
         ASSERT_TRUE(fs::exists(vcf_query_path)) << "VCF query test data not found: " << vcf_query_path;
-    }
-
-    void TearDown() override {
-        if(fs::exists(tmp_output)) {
-            fs::remove(tmp_output);
-        }
-        if(fs::exists(tmp_index)) {
-            fs::remove(tmp_index);
-        }
-        if(fs::exists(tmp_gff_index)) {
-            fs::remove(tmp_gff_index);
-        }
-    }
-
-    std::string cli(const std::string& args) {
-        return "\"" + cli_path + "\" " + args;
     }
 };
 
@@ -180,19 +117,6 @@ TEST_F(CLIIntersectE2ETest, IntersectOutputToFile) {
 // ==========================================
 
 namespace {
-std::string read_all(const fs::path& path) {
-    std::ifstream in(path, std::ios::binary);
-    return std::string(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
-}
-
-// A fresh scratch directory for one test.
-fs::path fresh_dir(const std::string& name) {
-    const fs::path dir = fs::temp_directory_path() / name;
-    fs::remove_all(dir);
-    fs::create_directories(dir);
-    return dir;
-}
-
 // True if any entry in `dir` looks like a leftover temporary output file.
 bool has_temporary_file(const fs::path& dir) {
     for(const auto& entry : fs::directory_iterator(dir)) {
@@ -205,7 +129,7 @@ bool has_temporary_file(const fs::path& dir) {
 }  // namespace
 
 TEST_F(CLIIntersectE2ETest, OutputThatIsTheQueryIsRejectedAndTheQueryIsKept) {
-    const fs::path dir = fresh_dir("genogrove_e2e_alias");
+    const fs::path& dir = tmp_dir;
     const fs::path query = dir / "query.bed";
     const fs::path target = dir / "target.bed";
     fs::copy_file(query_path, query);
@@ -221,11 +145,10 @@ TEST_F(CLIIntersectE2ETest, OutputThatIsTheQueryIsRejectedAndTheQueryIsKept) {
     EXPECT_NE(result.output.find("same file as the query file"), std::string::npos)
         << result.output;
     EXPECT_EQ(read_all(query), before);
-    fs::remove_all(dir);
 }
 
 TEST_F(CLIIntersectE2ETest, FailedRunKeepsTheExistingOutputAndLeavesNoTemporaryFile) {
-    const fs::path dir = fresh_dir("genogrove_e2e_failed_run");
+    const fs::path& dir = tmp_dir;
     const fs::path bad_target = dir / "bad_target.bed";
     const fs::path output = dir / "out.bed";
     {
@@ -241,11 +164,10 @@ TEST_F(CLIIntersectE2ETest, FailedRunKeepsTheExistingOutputAndLeavesNoTemporaryF
     EXPECT_NE(result.exit_code, 0);
     EXPECT_EQ(read_all(output), "KEEP\n");
     EXPECT_FALSE(has_temporary_file(dir));
-    fs::remove_all(dir);
 }
 
 TEST_F(CLIIntersectE2ETest, SuccessfulRunLeavesOnlyTheOutputFile) {
-    const fs::path dir = fresh_dir("genogrove_e2e_success");
+    const fs::path& dir = tmp_dir;
     const fs::path output = dir / "out.bed";
 
     auto result = run_command(cli(
@@ -256,7 +178,6 @@ TEST_F(CLIIntersectE2ETest, SuccessfulRunLeavesOnlyTheOutputFile) {
     EXPECT_EQ(result.exit_code, 0) << result.output;
     EXPECT_NE(read_all(output).find("chr1\t100\t500"), std::string::npos);
     EXPECT_FALSE(has_temporary_file(dir));
-    fs::remove_all(dir);
 }
 
 TEST_F(CLIIntersectE2ETest, OutputToDevNullSucceedsAndLeavesTheDeviceAlone) {
@@ -313,7 +234,7 @@ TEST_F(CLIIntersectE2ETest, InvalidOrder) {
 
 TEST_F(CLIIntersectE2ETest, UnsupportedQueryFormatRejected) {
     // The query must be BED/GFF/GTF/VCF; a FASTA query is rejected cleanly.
-    fs::path fa = fs::temp_directory_path() / "genogrove_e2e_query.fasta";
+    fs::path fa = tmp_dir / "genogrove_e2e_query.fasta";
     {
         std::ofstream out(fa);
         out << ">seq1\nACGTACGT\n";
@@ -323,13 +244,12 @@ TEST_F(CLIIntersectE2ETest, UnsupportedQueryFormatRejected) {
     ));
     EXPECT_NE(result.exit_code, 0);
     EXPECT_NE(result.output.find("must be BED"), std::string::npos) << result.output;
-    fs::remove(fa);
 }
 
 TEST_F(CLIIntersectE2ETest, CorruptIndexFileRejected) {
     // A non-.gg file passed to -i must fail the header magic check cleanly
     // (exit != 0, no crash), not be mis-parsed.
-    fs::path bogus = fs::temp_directory_path() / "genogrove_e2e_bogus.gg";
+    fs::path bogus = tmp_dir / "genogrove_e2e_bogus.gg";
     {
         std::ofstream out(bogus, std::ios::binary);
         out << "this is definitely not a gg index file\n";
@@ -339,7 +259,6 @@ TEST_F(CLIIntersectE2ETest, CorruptIndexFileRejected) {
     ));
     EXPECT_NE(result.exit_code, 0);
     EXPECT_NE(result.output.find("magic mismatch"), std::string::npos) << result.output;
-    fs::remove(bogus);
 }
 
 // ==========================================
@@ -464,7 +383,7 @@ TEST_F(CLIIntersectE2ETest, InPlaceQueriesIndexWithMetadataEdges) {
     // block layout stayed aligned.
     const fs::path links_target = test_data_dir / "target_links.bed";
     ASSERT_TRUE(fs::exists(links_target)) << links_target;
-    const fs::path meta_links = fs::temp_directory_path() / "genogrove_e2e_meta_links.tsv";
+    const fs::path meta_links = tmp_dir / "genogrove_e2e_meta_links.tsv";
     {
         std::ofstream out(meta_links);
         out << "geneA\tgeneB\tscore=0.9\n"
@@ -485,8 +404,6 @@ TEST_F(CLIIntersectE2ETest, InPlaceQueriesIndexWithMetadataEdges) {
     EXPECT_NE(result.output.find("chr1\t100\t500"), std::string::npos) << result.output;
     EXPECT_NE(result.output.find("chr1\t600\t900"), std::string::npos) << result.output;
     EXPECT_EQ(result.output.find("chr2"), std::string::npos) << result.output;
-
-    fs::remove(meta_links);
 }
 
 // ==========================================
@@ -719,33 +636,19 @@ TEST_F(CLIIntersectE2ETest, VcfQueryAgainstPrebuiltIndexInPlace) {
 //
 // Reached rows are: <query chrom start end> <seed row> <reached row> <hops>.
 
-namespace {
-void write_file(const fs::path& p, const std::string& content) {
-    std::ofstream out(p);
-    out << content;
-}
-} // namespace
-
 class CLIIntersectHopsE2ETest : public CLIIntersectE2ETest {
 protected:
     fs::path hops_query;
 
     void SetUp() override {
-        CLIIntersectE2ETest::SetUp();
-        hops_query = fs::temp_directory_path() / "genogrove_e2e_hops_query.bed";
+        ASSERT_NO_FATAL_FAILURE(CLIIntersectE2ETest::SetUp());
+        hops_query = tmp_dir / "genogrove_e2e_hops_query.bed";
         auto idx = run_command(cli(
             "idx \"" + (test_data_dir / "target_links.bed").string() +
             "\" --links \"" + (test_data_dir / "links.tsv").string() +
             "\" -o \"" + tmp_index.string() + "\""
         ));
         ASSERT_EQ(idx.exit_code, 0) << idx.output;
-    }
-
-    void TearDown() override {
-        if(fs::exists(hops_query)) {
-            fs::remove(hops_query);
-        }
-        CLIIntersectE2ETest::TearDown();
     }
 
     std::string isec_hops(const std::string& extra) {
@@ -923,8 +826,8 @@ TEST_F(CLIIntersectHopsE2ETest, HopsOnAGffIndexFollowsModelEdgesAndUserLinks) {
     // Two genes, each with a transcript and exons. User links: gene g1 -> gene
     // g2, and the first exon of T1 (e1) -> transcript t2. The index also has
     // the edges of the gene model: gene -> transcript -> exon -> exon.
-    fs::path gtf = fs::temp_directory_path() / "genogrove_e2e_hops.gtf";
-    fs::path links = fs::temp_directory_path() / "genogrove_e2e_hops_links.tsv";
+    fs::path gtf = tmp_dir / "genogrove_e2e_hops.gtf";
+    fs::path links = tmp_dir / "genogrove_e2e_hops_links.tsv";
     const std::string lines =
         "chr1\tt\tgene\t101\t400\t.\t+\t.\tgene_id \"G1\"; name \"g1\";\n"
         "chr1\tt\ttranscript\t101\t400\t.\t+\t.\tgene_id \"G1\"; transcript_id \"T1\"; name \"t1\";\n"
@@ -990,9 +893,6 @@ TEST_F(CLIIntersectHopsE2ETest, HopsOnAGffIndexFollowsModelEdgesAndUserLinks) {
                   g1 + "\n" + t1 + "\n" + e1 + "\n" + q1 + e1 + "\t" + e2 + "\t1\n")
             << "mode:" << mode;
     }
-
-    fs::remove(gtf);
-    fs::remove(links);
 }
 
 TEST_F(CLIIntersectHopsE2ETest, HopsLeavesTheChainOfATranscriptAtASharedExon) {
@@ -1000,7 +900,7 @@ TEST_F(CLIIntersectHopsE2ETest, HopsLeavesTheChainOfATranscriptAtASharedExon) {
     // so its overlap rows are G1, T1 and b, but not T3. The walk does not
     // read the transcript list of an exon -> exon edge: from a it reaches
     // also c, which is not an exon of T1. Each key is one row.
-    fs::path gtf = fs::temp_directory_path() / "genogrove_e2e_hops_shared.gtf";
+    fs::path gtf = tmp_dir / "genogrove_e2e_hops_shared.gtf";
     write_file(gtf,
         "chr1\tt\tgene\t101\t400\t.\t+\t.\tgene_id \"G1\";\n"
         "chr1\tt\ttranscript\t101\t400\t.\t+\t.\tgene_id \"G1\"; transcript_id \"T1\";\n"
@@ -1052,14 +952,13 @@ TEST_F(CLIIntersectHopsE2ETest, HopsLeavesTheChainOfATranscriptAtASharedExon) {
                   g1 + "\n" + t1 + "\n" + a + "\n")
             << "mode:" << mode;
     }
-    fs::remove(gtf);
 }
 
 TEST_F(CLIIntersectHopsE2ETest, HopsOnAGffIndexWithNoEdges) {
     // No gene or transcript line and no links: the index has no graph edge.
     // The eager path counts the edges and stops; the in-place path cannot
     // count them, so it prints the overlap row only.
-    fs::path gtf = fs::temp_directory_path() / "genogrove_e2e_hops_noedge.gtf";
+    fs::path gtf = tmp_dir / "genogrove_e2e_hops_noedge.gtf";
     write_file(gtf, "chr1\tt\tenhancer\t101\t400\t.\t+\t.\tname \"x\";\n");
     auto idx = run_command(cli("idx \"" + gtf.string() + "\" -o \"" + tmp_index.string() + "\""));
     EXPECT_EQ(idx.exit_code, 0) << idx.output;
@@ -1073,13 +972,12 @@ TEST_F(CLIIntersectHopsE2ETest, HopsOnAGffIndexWithNoEdges) {
     result = run_command(isec_hops("--hops 1 --in-place"));
     EXPECT_EQ(result.exit_code, 0) << result.output;
     EXPECT_EQ(result.output, "chr1\t101\t400\tenhancer\t.\t+\n");
-    fs::remove(gtf);
 }
 
 TEST_F(CLIIntersectHopsE2ETest, ChainListsEveryMemberOfATranscript) {
     // T1 has the exons E1, E2, E3. T2 has E1 (shared) and E4.
     // On chr2, minus strand: T3 has the exons left and right.
-    fs::path gtf = fs::temp_directory_path() / "genogrove_e2e_chain.gtf";
+    fs::path gtf = tmp_dir / "genogrove_e2e_chain.gtf";
     write_file(gtf,
         "chr1\tt\tgene\t101\t900\t.\t+\t.\tgene_id \"G1\";\n"
         "chr1\tt\ttranscript\t101\t900\t.\t+\t.\tgene_id \"G1\"; transcript_id \"T1\";\n"
@@ -1128,13 +1026,12 @@ TEST_F(CLIIntersectHopsE2ETest, ChainListsEveryMemberOfATranscript) {
             EXPECT_EQ(result.output, expected) << command << " query:" << query;
         }
     }
-    fs::remove(gtf);
 }
 
 TEST_F(CLIIntersectHopsE2ETest, ChainFromALinksFileOnABedIndex) {
     // geneA starts the chain c1: geneB, then geneC. The edge geneA -> geneC
     // is no part of it.
-    fs::path links = fs::temp_directory_path() / "genogrove_e2e_chain_links.tsv";
+    fs::path links = tmp_dir / "genogrove_e2e_chain_links.tsv";
     write_file(links, "geneA\tgeneB\tfirst:c1\ngeneB\tgeneC\tnext:c1\ngeneA\tgeneC\tnear\n");
     auto idx = run_command(cli("idx \"" + (test_data_dir / "target_links.bed").string() +
                                "\" --links \"" + links.string() + "\" -o \"" +
@@ -1161,11 +1058,10 @@ TEST_F(CLIIntersectHopsE2ETest, ChainFromALinksFileOnABedIndex) {
               "chr1\t600\t900\tc1\t1\n"
               "chr2\t200\t400\tc1\t2\n"
               "chr2\t200\t400\n");
-    fs::remove(links);
 }
 
 TEST_F(CLIIntersectHopsE2ETest, ChainRulesForAUserChain) {
-    fs::path links = fs::temp_directory_path() / "genogrove_e2e_chain_rules.tsv";
+    fs::path links = tmp_dir / "genogrove_e2e_chain_rules.tsv";
     const std::string a = "chr1\t100\t500", b = "chr1\t600\t900", c = "chr2\t200\t400";
     const auto build = [&](const std::string& rows) {
         write_file(links, rows);
@@ -1197,7 +1093,6 @@ TEST_F(CLIIntersectHopsE2ETest, ChainRulesForAUserChain) {
     write_file(hops_query, "chr1\t150\t700\n");  // hits geneA and geneB
     EXPECT_EQ(run_command(isec_hops("--chain")).output,
               a + "\n" + b + "\touter\t1\n" + b + "\n" + c + "\tinner\t1\n");
-    fs::remove(links);
 }
 
 TEST_F(CLIIntersectHopsE2ETest, ChainWithHopsIsRejected) {

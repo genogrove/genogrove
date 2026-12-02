@@ -8,13 +8,11 @@
 
 // standard
 #include <array>
-#include <cstdio>
 #include <filesystem>
 #include <fstream>
 #include <string>
-#ifndef _WIN32
-#include <sys/wait.h>
-#endif
+
+#include "cli_test.hpp"
 
 // genogrove
 #include <genogrove/data_type/interval.hpp>
@@ -28,59 +26,12 @@ namespace gdt = genogrove::data_type;
 namespace ggs = genogrove::structure;
 namespace gio = genogrove::io;
 
-// GENOGROVE_CLI_PATH is passed as a compile definition from CMake
-#ifndef GENOGROVE_CLI_PATH
-#error "GENOGROVE_CLI_PATH must be defined"
-#endif
-
-// ==========================================
-// Helper: run a command and capture stdout + exit code
-//
-// Wrapped in an anonymous namespace: the CLI test binary also compiles
-// intersect-e2e-test.cpp, which declares a `run_command` of its own — internal
-// linkage here keeps the two from colliding at link time.
-// ==========================================
-
-namespace {
-
-struct CmdResult {
-    std::string output;
-    int exit_code;
-};
-
-CmdResult run_command(const std::string& cmd) {
-    CmdResult result;
-    // Redirect stderr to stdout so we capture everything.
-    std::string full_cmd = cmd + " 2>&1";
-    std::array<char, 4096> buffer;
-
-    // popen/pclose are POSIX; this e2e test targets the Linux/macOS CI matrix.
-    FILE* pipe = popen(full_cmd.c_str(), "r");
-    if(!pipe) {
-        result.exit_code = -1;
-        return result;
-    }
-    while(fgets(buffer.data(), buffer.size(), pipe) != nullptr) {
-        result.output += buffer.data();
-    }
-    int status = pclose(pipe);
-#ifdef _WIN32
-    result.exit_code = status;
-#else
-    result.exit_code = WIFEXITED(status) ? WEXITSTATUS(status) : -1;
-#endif
-    return result;
-}
-
-} // namespace
-
 // ==========================================
 // Test Fixture
 // ==========================================
 
-class CLIIndexE2ETest : public ::testing::Test {
+class CLIIndexE2ETest : public CLIE2ETest {
 protected:
-    std::string cli_path;
     fs::path test_data_dir;
     fs::path target_path;
     fs::path gff_target_path;
@@ -91,37 +42,20 @@ protected:
     fs::path tmp_links_output;
 
     void SetUp() override {
-        cli_path = GENOGROVE_CLI_PATH;
+        ASSERT_NO_FATAL_FAILURE(CLIE2ETest::SetUp());
         test_data_dir = fs::current_path() / "cli" / "data";
         target_path = test_data_dir / "target.bed";
         gff_target_path = test_data_dir / "target.gff";
         links_target_path = test_data_dir / "target_links.bed";
         links_path = test_data_dir / "links.tsv";
-        tmp_output = fs::temp_directory_path() / "genogrove_idx_test.gg";
-        tmp_gff_output = fs::temp_directory_path() / "genogrove_idx_test_gff.gg";
-        tmp_links_output = fs::temp_directory_path() / "genogrove_idx_test_links.gg";
+        tmp_output = tmp_dir / "test.gg";
+        tmp_gff_output = tmp_dir / "test_gff.gg";
+        tmp_links_output = tmp_dir / "test_links.gg";
 
-        ASSERT_TRUE(fs::exists(cli_path)) << "CLI binary not found: " << cli_path;
         ASSERT_TRUE(fs::exists(target_path)) << "Test data not found: " << target_path;
         ASSERT_TRUE(fs::exists(gff_target_path)) << "GFF test data not found: " << gff_target_path;
         ASSERT_TRUE(fs::exists(links_target_path)) << "Links BED test data not found: " << links_target_path;
         ASSERT_TRUE(fs::exists(links_path)) << "Links TSV test data not found: " << links_path;
-    }
-
-    void TearDown() override {
-        if(fs::exists(tmp_output)) {
-            fs::remove(tmp_output);
-        }
-        if(fs::exists(tmp_gff_output)) {
-            fs::remove(tmp_gff_output);
-        }
-        if(fs::exists(tmp_links_output)) {
-            fs::remove(tmp_links_output);
-        }
-    }
-
-    std::string cli(const std::string& args) {
-        return "\"" + cli_path + "\" " + args;
     }
 };
 
@@ -158,18 +92,8 @@ TEST_F(CLIIndexE2ETest, IndexProducesDeserializableGrove) {
 // The output file never destroys an input
 // ==========================================
 
-namespace {
-std::string read_all(const fs::path& path) {
-    std::ifstream in(path, std::ios::binary);
-    return std::string(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
-}
-}  // namespace
-
 TEST_F(CLIIndexE2ETest, OutputThatIsTheInputIsRejectedAndTheInputIsKept) {
-    const fs::path dir = fs::temp_directory_path() / "genogrove_idx_alias";
-    fs::remove_all(dir);
-    fs::create_directories(dir);
-    const fs::path input = dir / "target.bed";
+    const fs::path input = tmp_dir / "target.bed";
     fs::copy_file(target_path, input);
     const std::string before = read_all(input);
 
@@ -181,14 +105,10 @@ TEST_F(CLIIndexE2ETest, OutputThatIsTheInputIsRejectedAndTheInputIsKept) {
     EXPECT_NE(result.output.find("same file as the input file"), std::string::npos)
         << result.output;
     EXPECT_EQ(read_all(input), before);
-    fs::remove_all(dir);
 }
 
 TEST_F(CLIIndexE2ETest, OutputThatIsTheLinksFileIsRejectedAndTheLinksFileIsKept) {
-    const fs::path dir = fs::temp_directory_path() / "genogrove_idx_links_alias";
-    fs::remove_all(dir);
-    fs::create_directories(dir);
-    const fs::path links = dir / "links.tsv";
+    const fs::path links = tmp_dir / "links.tsv";
     fs::copy_file(links_path, links);
     const std::string before = read_all(links);
 
@@ -201,16 +121,12 @@ TEST_F(CLIIndexE2ETest, OutputThatIsTheLinksFileIsRejectedAndTheLinksFileIsKept)
     EXPECT_NE(result.output.find("same file as the links file"), std::string::npos)
         << result.output;
     EXPECT_EQ(read_all(links), before);
-    fs::remove_all(dir);
 }
 
 TEST_F(CLIIndexE2ETest, DefaultOutputThatIsTheLinksFileIsRejectedAndTheLinksFileIsKept) {
     // Without -o the index goes to <input>.gg, which here is also the links file.
-    const fs::path dir = fs::temp_directory_path() / "genogrove_idx_default_alias";
-    fs::remove_all(dir);
-    fs::create_directories(dir);
-    const fs::path input = dir / "t.bed";
-    const fs::path links = dir / "t.bed.gg";
+    const fs::path input = tmp_dir / "t.bed";
+    const fs::path links = tmp_dir / "t.bed.gg";
     fs::copy_file(links_target_path, input);
     fs::copy_file(links_path, links);
     const std::string before = read_all(links);
@@ -223,7 +139,6 @@ TEST_F(CLIIndexE2ETest, DefaultOutputThatIsTheLinksFileIsRejectedAndTheLinksFile
     EXPECT_NE(result.output.find("same file as the links file"), std::string::npos)
         << result.output;
     EXPECT_EQ(read_all(links), before);
-    fs::remove_all(dir);
 }
 
 // ==========================================
@@ -231,17 +146,13 @@ TEST_F(CLIIndexE2ETest, DefaultOutputThatIsTheLinksFileIsRejectedAndTheLinksFile
 // ==========================================
 
 TEST_F(CLIIndexE2ETest, IndexDefaultsOutputPathToInputPlusGg) {
-    fs::path tmp_bed = fs::temp_directory_path() / "genogrove_idx_default.bed";
+    fs::path tmp_bed = tmp_dir / "genogrove_idx_default.bed";
     fs::copy_file(target_path, tmp_bed, fs::copy_options::overwrite_existing);
     fs::path expected_gg = tmp_bed.string() + ".gg";
-    fs::remove(expected_gg);
 
     auto result = run_command(cli("idx \"" + tmp_bed.string() + "\""));
     EXPECT_EQ(result.exit_code, 0) << result.output;
     EXPECT_TRUE(fs::exists(expected_gg)) << "Expected default index at " << expected_gg;
-
-    fs::remove(tmp_bed);
-    fs::remove(expected_gg);
 }
 
 // ==========================================
@@ -318,8 +229,8 @@ TEST_F(CLIIndexE2ETest, IndexProducesDeserializableGffGrove) {
 // ==========================================
 
 TEST_F(CLIIndexE2ETest, IndexGtfBuildsLinkedModelThatIsecQueries) {
-    fs::path gtf_path = fs::temp_directory_path() / "genogrove_idx_linked.gtf";
-    fs::path query_path = fs::temp_directory_path() / "genogrove_idx_linked_query.bed";
+    fs::path gtf_path = tmp_dir / "genogrove_idx_linked.gtf";
+    fs::path query_path = tmp_dir / "genogrove_idx_linked_query.bed";
     {
         std::ofstream out(gtf_path);
         out << "chr1\ttest\tgene\t101\t400\t.\t+\t.\tgene_id \"G1\";\n"
@@ -380,7 +291,7 @@ TEST_F(CLIIndexE2ETest, IndexGtfBuildsLinkedModelThatIsecQueries) {
     // in the first exon, one in the intron, one in the second exon. The same
     // rows from the index (eager and in place) and from the file as a target,
     // for a BED query and a GFF query.
-    fs::path gff_query_path = fs::temp_directory_path() / "genogrove_idx_linked_query.gff";
+    fs::path gff_query_path = tmp_dir / "genogrove_idx_linked_query.gff";
     {
         std::ofstream query(query_path);
         query << "chr1\t149\t151\n" << "chr1\t249\t251\n" << "chr1\t349\t351\n";
@@ -411,10 +322,6 @@ TEST_F(CLIIndexE2ETest, IndexGtfBuildsLinkedModelThatIsecQueries) {
     // The option of the earlier design is gone.
     EXPECT_NE(run_command(cli("isec -q \"" + query_path.string() + "\" -t \"" +
                               gtf_path.string() + "\" --exons")).exit_code, 0);
-
-    fs::remove(gff_query_path);
-    fs::remove(gtf_path);
-    fs::remove(query_path);
 }
 
 TEST_F(CLIIndexE2ETest, IsecRejectsAFlatGffIndex) {
@@ -443,7 +350,7 @@ TEST_F(CLIIndexE2ETest, IsecRejectsAFlatGffIndex) {
 // ==========================================
 
 TEST_F(CLIIndexE2ETest, IndexRejectsUnsupportedFormat) {
-    fs::path fake_path = fs::temp_directory_path() / "genogrove_idx_unsupported.txt";
+    fs::path fake_path = tmp_dir / "genogrove_idx_unsupported.txt";
     {
         std::ofstream out(fake_path);
         out << "hello world\n";
@@ -454,8 +361,6 @@ TEST_F(CLIIndexE2ETest, IndexRejectsUnsupportedFormat) {
     ));
     EXPECT_NE(result.exit_code, 0);
     EXPECT_NE(result.output.find("unsupported input format"), std::string::npos);
-
-    fs::remove(fake_path);
 }
 
 // ==========================================
@@ -502,7 +407,7 @@ TEST_F(CLIIndexE2ETest, IndexWithLinksAddsGraphEdges) {
 TEST_F(CLIIndexE2ETest, IndexWithLinksAttachesEdgeMetadata) {
     // An optional 3rd TSV column is stored as the edge's metadata and must
     // survive the serialize -> deserialize round-trip.
-    fs::path meta_links = fs::temp_directory_path() / "genogrove_idx_meta_links.tsv";
+    fs::path meta_links = tmp_dir / "genogrove_idx_meta_links.tsv";
     {
         std::ofstream out(meta_links);
         out << "geneA\tgeneB\tsupports_isoform=ENST1\n"  // edge with metadata
@@ -534,14 +439,12 @@ TEST_F(CLIIndexE2ETest, IndexWithLinksAttachesEdgeMetadata) {
     auto b_edges = grove.get_edges(geneB);
     ASSERT_EQ(b_edges.size(), 1u);
     EXPECT_EQ(b_edges[0], "");
-
-    fs::remove(meta_links);
 }
 
 TEST_F(CLIIndexE2ETest, IndexWithLinksSamePairDifferentMetadataKeepsBoth) {
     // The dedup key includes metadata, so one pair with two distinct metadata
     // values yields two parallel edges (not a collapsed duplicate).
-    fs::path multi_links = fs::temp_directory_path() / "genogrove_idx_multi_meta.tsv";
+    fs::path multi_links = tmp_dir / "genogrove_idx_multi_meta.tsv";
     {
         std::ofstream out(multi_links);
         out << "geneA\tgeneB\tevidence=hic\n"
@@ -562,12 +465,10 @@ TEST_F(CLIIndexE2ETest, IndexWithLinksSamePairDifferentMetadataKeepsBoth) {
     auto a_hits = grove.intersect(gdt::interval(300, 300), "chr1");
     ASSERT_EQ(a_hits.get_keys().size(), 1u);
     EXPECT_EQ(grove.out_degree(a_hits.get_keys()[0]), 2u);
-
-    fs::remove(multi_links);
 }
 
 TEST_F(CLIIndexE2ETest, IndexWithLinksUnresolvedNameFails) {
-    fs::path bad_links = fs::temp_directory_path() / "genogrove_idx_bad_links.tsv";
+    fs::path bad_links = tmp_dir / "genogrove_idx_bad_links.tsv";
     {
         std::ofstream out(bad_links);
         out << "geneA\tgeneMISSING\n";
@@ -579,19 +480,17 @@ TEST_F(CLIIndexE2ETest, IndexWithLinksUnresolvedNameFails) {
     ));
     EXPECT_NE(result.exit_code, 0);
     EXPECT_NE(result.output.find("geneMISSING"), std::string::npos) << result.output;
-
-    fs::remove(bad_links);
 }
 
 TEST_F(CLIIndexE2ETest, IndexWithLinksDuplicateBedNameFails) {
     // Two records sharing column-4 name 'dup' make the name ambiguous.
-    fs::path dup_bed = fs::temp_directory_path() / "genogrove_idx_dup_names.bed";
+    fs::path dup_bed = tmp_dir / "genogrove_idx_dup_names.bed";
     {
         std::ofstream out(dup_bed);
         out << "chr1\t100\t200\tdup\t0\t+\n"
             << "chr1\t300\t400\tdup\t0\t-\n";
     }
-    fs::path some_links = fs::temp_directory_path() / "genogrove_idx_dup_links.tsv";
+    fs::path some_links = tmp_dir / "genogrove_idx_dup_links.tsv";
     {
         std::ofstream out(some_links);
         out << "dup\tdup\n";
@@ -603,16 +502,13 @@ TEST_F(CLIIndexE2ETest, IndexWithLinksDuplicateBedNameFails) {
     ));
     EXPECT_NE(result.exit_code, 0);
     EXPECT_NE(result.output.find("duplicate BED name"), std::string::npos) << result.output;
-
-    fs::remove(dup_bed);
-    fs::remove(some_links);
 }
 
 TEST_F(CLIIndexE2ETest, IndexWithLinksDeduplicatesRepeatedEdges) {
     // graph_overlay::add_edge appends unconditionally, so a duplicated TSV row
     // would otherwise produce a parallel edge. apply_to_grove collapses
     // repeats — the same (source, target) pair must yield out_degree 1.
-    fs::path dup_edge_links = fs::temp_directory_path() / "genogrove_idx_dup_edge_links.tsv";
+    fs::path dup_edge_links = tmp_dir / "genogrove_idx_dup_edge_links.tsv";
     {
         std::ofstream out(dup_edge_links);
         out << "geneA\tgeneB\n"
@@ -634,13 +530,11 @@ TEST_F(CLIIndexE2ETest, IndexWithLinksDeduplicatesRepeatedEdges) {
     ASSERT_EQ(a_hits.get_keys().size(), 1u);
     auto* geneA = a_hits.get_keys()[0];
     EXPECT_EQ(grove.out_degree(geneA), 1u);  // not 2
-
-    fs::remove(dup_edge_links);
 }
 
 TEST_F(CLIIndexE2ETest, IndexGffLinksAddsGraphEdges) {
     // target.gff records carry ID=gene1/gene2/gene3; link them by that tag.
-    fs::path gff_links = fs::temp_directory_path() / "genogrove_idx_gff_links.tsv";
+    fs::path gff_links = tmp_dir / "genogrove_idx_gff_links.tsv";
     {
         std::ofstream out(gff_links);
         out << "ID:ID\tgene1\tgene2\n"
@@ -674,15 +568,11 @@ TEST_F(CLIIndexE2ETest, IndexGffLinksAddsGraphEdges) {
     EXPECT_TRUE(grove.has_edge(gene2, gene3));
     EXPECT_FALSE(grove.has_edge(gene1, gene3));
     EXPECT_FALSE(grove.has_edge(gene2, gene1));  // directed
-
-    fs::remove(gff_links);
 }
 
 TEST_F(CLIIndexE2ETest, IndexGffLinksWithoutTagColumnFails) {
     // links.tsv has BED rows (nameA, nameB): a GFF index needs the tag column.
-    // An output path of its own: no other test can write it during the check.
-    const fs::path output = fs::temp_directory_path() / "genogrove_idx_no_tag_column.gg";
-    fs::remove(output);
+    const fs::path output = tmp_dir / "genogrove_idx_no_tag_column.gg";
     auto result = run_command(cli(
         "idx \"" + gff_target_path.string() + "\" --links \"" + links_path.string() +
         "\" -o \"" + output.string() + "\""
@@ -694,17 +584,15 @@ TEST_F(CLIIndexE2ETest, IndexGffLinksWithoutTagColumnFails) {
 
 TEST_F(CLIIndexE2ETest, IndexGffLinksUnknownOrAmbiguousNameFails) {
     // Two genes share Name=dup, so that value names no single record.
-    fs::path dup_gff = fs::temp_directory_path() / "genogrove_idx_gff_dup.gff";
+    fs::path dup_gff = tmp_dir / "genogrove_idx_gff_dup.gff";
     {
         std::ofstream out(dup_gff);
         out << "##gff-version 3\n"
             << "chr1\tt\tgene\t101\t500\t.\t+\t.\tID=g1;Name=dup\n"
             << "chr1\tt\tgene\t601\t900\t.\t-\t.\tID=g2;Name=dup\n";
     }
-    fs::path some_links = fs::temp_directory_path() / "genogrove_idx_gff_dup_links.tsv";
-    // An output path of its own: no other test can write it during the checks.
-    const fs::path output = fs::temp_directory_path() / "genogrove_idx_gff_dup.gg";
-    fs::remove(output);
+    fs::path some_links = tmp_dir / "genogrove_idx_gff_dup_links.tsv";
+    const fs::path output = tmp_dir / "genogrove_idx_gff_dup.gg";
     const auto idx_with = [&](const std::string& rows) {
         {
             std::ofstream out(some_links);
@@ -729,10 +617,6 @@ TEST_F(CLIIndexE2ETest, IndexGffLinksUnknownOrAmbiguousNameFails) {
     // The ambiguous value does not stop a file that does not name it.
     result = idx_with("ID:ID\tg1\tg2\n");
     EXPECT_EQ(result.exit_code, 0) << result.output;
-
-    fs::remove(output);
-    fs::remove(dup_gff);
-    fs::remove(some_links);
 }
 
 TEST_F(CLIIndexE2ETest, IndexGffNameTagOptionIsGone) {
@@ -783,7 +667,7 @@ TEST_F(CLIIndexE2ETest, IndexEmptyInputProducesDeserializableIndex) {
     // An empty (0-record) BED is a valid input: idx must succeed and write a
     // deserializable .gg. Proven by then querying it in place (isec -i), which
     // deserializes the index and returns no overlaps.
-    fs::path empty_bed = fs::temp_directory_path() / "genogrove_idx_empty.bed";
+    fs::path empty_bed = tmp_dir / "genogrove_idx_empty.bed";
     { std::ofstream out(empty_bed); }  // zero bytes
 
     auto idx_result = run_command(cli(
@@ -796,22 +680,20 @@ TEST_F(CLIIndexE2ETest, IndexEmptyInputProducesDeserializableIndex) {
         "isec -q \"" + target_path.string() + "\" -i \"" + tmp_output.string() + "\""
     ));
     EXPECT_EQ(isec_result.exit_code, 0) << isec_result.output;  // deserializes cleanly, no overlaps
-
-    fs::remove(empty_bed);
 }
 
 TEST_F(CLIIndexE2ETest, IndexWithLinksSkipsUnnamedBedRecords) {
     // BED records without column 4 are left out of the name map: they still
     // index, but no link row can name them. A named pair around an unnamed
     // record links fine; a row that tries to reach the unnamed record fails.
-    fs::path mixed_bed = fs::temp_directory_path() / "genogrove_idx_mixed_names.bed";
+    fs::path mixed_bed = tmp_dir / "genogrove_idx_mixed_names.bed";
     {
         std::ofstream out(mixed_bed);
         out << "chr1\t100\t500\tgeneA\t0\t+\n"
             << "chr1\t600\t900\n"                   // BED3: no name
             << "chr2\t200\t400\tgeneC\t0\t+\n";
     }
-    fs::path ok_links = fs::temp_directory_path() / "genogrove_idx_mixed_ok.tsv";
+    fs::path ok_links = tmp_dir / "genogrove_idx_mixed_ok.tsv";
     { std::ofstream out(ok_links); out << "geneA\tgeneC\n"; }
 
     auto result = run_command(cli(
@@ -838,7 +720,7 @@ TEST_F(CLIIndexE2ETest, IndexWithLinksSkipsUnnamedBedRecords) {
     EXPECT_EQ(grove.edge_count(), 1u);
 
     // The unnamed record cannot be a link endpoint under any name.
-    fs::path bad_links = fs::temp_directory_path() / "genogrove_idx_mixed_bad.tsv";
+    fs::path bad_links = tmp_dir / "genogrove_idx_mixed_bad.tsv";
     { std::ofstream out(bad_links); out << "geneA\tgeneB\n"; }
     auto bad = run_command(cli(
         "idx \"" + mixed_bed.string() + "\" --links \"" + bad_links.string() +
@@ -846,8 +728,4 @@ TEST_F(CLIIndexE2ETest, IndexWithLinksSkipsUnnamedBedRecords) {
     ));
     EXPECT_NE(bad.exit_code, 0);
     EXPECT_NE(bad.output.find("'geneB' which is not present"), std::string::npos) << bad.output;
-
-    fs::remove(mixed_bed);
-    fs::remove(ok_links);
-    fs::remove(bad_links);
 }

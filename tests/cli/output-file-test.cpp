@@ -15,17 +15,14 @@
 #include <stdexcept>
 #include <string>
 
+#include "cli_test.hpp"
+
 // cli
 #include <output_file.hpp>
 
 namespace fs = std::filesystem;
 
 namespace {
-std::string read_all(const fs::path& path) {
-    std::ifstream in(path, std::ios::binary);
-    return std::string(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
-}
-
 void write_all(const fs::path& path, const std::string& content) {
     std::ofstream out(path, std::ios::binary);
     out << content;
@@ -38,17 +35,9 @@ size_t entries_in(const fs::path& dir) {
 }
 }  // namespace
 
-class CLIOutputFileTest : public ::testing::Test {
+class CLIOutputFileTest : public TempDirTest {
 protected:
-    fs::path dir;
-
-    void SetUp() override {
-        dir = fs::temp_directory_path() / "genogrove_output_file_test";
-        fs::remove_all(dir);
-        fs::create_directories(dir);
-    }
-
-    void TearDown() override { fs::remove_all(dir); }
+    const fs::path& dir = tmp_dir;
 };
 
 // ==========================================

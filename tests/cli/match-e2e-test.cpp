@@ -7,58 +7,18 @@
 #include <gtest/gtest.h>
 
 // standard
-#include <array>
-#include <cstdio>
 #include <filesystem>
 #include <fstream>
 #include <sstream>
 #include <string>
 #include <utility>
 #include <vector>
-#ifndef _WIN32
-#include <sys/wait.h>
-#endif
+
+#include "cli_test.hpp"
 
 namespace fs = std::filesystem;
 
-#ifndef GENOGROVE_CLI_PATH
-#error "GENOGROVE_CLI_PATH must be defined"
-#endif
-
-// In an anonymous namespace: the other e2e test files of this binary have
-// helpers of the same names.
 namespace {
-
-struct CmdResult {
-    std::string output;
-    int exit_code;
-};
-
-CmdResult run_command(const std::string& cmd) {
-    CmdResult result;
-    const std::string full_cmd = cmd + " 2>&1";
-    std::array<char, 4096> buffer;
-    // popen/pclose are POSIX; this e2e test targets the Linux/macOS CI matrix.
-    FILE* pipe = popen(full_cmd.c_str(), "r");
-    if(!pipe) {
-        result.exit_code = -1;
-        return result;
-    }
-    while(fgets(buffer.data(), buffer.size(), pipe) != nullptr) {
-        result.output += buffer.data();
-    }
-    const int status = pclose(pipe);
-#ifdef _WIN32
-    result.exit_code = status;
-#else
-    result.exit_code = WIFEXITED(status) ? WEXITSTATUS(status) : -1;
-#endif
-    return result;
-}
-
-void write_file(const fs::path& path, const std::string& content) {
-    std::ofstream(path) << content;
-}
 
 // One BED12 line; each block is {start, end}, 0-based half-open.
 std::string bed12(const std::string& id, char strand,
@@ -87,16 +47,19 @@ std::string gtf_line(const std::string& type, int start, int end, char strand,
 // T1 has the exons E1 (101-200), E2 (301-400), E3 (801-900). T2 has E1 and E2.
 // T3, on the minus strand, has the exons 1101-1200 and 1301-1400.
 // A BED block {100, 200} is the exon 101-200.
-class CLIMatchE2ETest : public ::testing::Test {
+class CLIMatchE2ETest : public CLIE2ETest {
 protected:
-    std::string cli_path = GENOGROVE_CLI_PATH;
-    fs::path gtf = fs::temp_directory_path() / "genogrove_match_test.gtf";
-    fs::path index = fs::temp_directory_path() / "genogrove_match_test.gg";
-    fs::path query = fs::temp_directory_path() / "genogrove_match_query.bed";
-    fs::path output = fs::temp_directory_path() / "genogrove_match_output.tsv";
+    fs::path gtf;
+    fs::path index;
+    fs::path query;
+    fs::path output;
 
     void SetUp() override {
-        ASSERT_TRUE(fs::exists(cli_path)) << "CLI binary not found: " << cli_path;
+        ASSERT_NO_FATAL_FAILURE(CLIE2ETest::SetUp());
+        gtf = tmp_dir / "test.gtf";
+        index = tmp_dir / "test.gg";
+        query = tmp_dir / "query.bed";
+        output = tmp_dir / "output.tsv";
         const std::string g1 = "gene_id \"G1\";", g2 = "gene_id \"G2\";";
         write_file(gtf,
             gtf_line("gene", 101, 900, '+', g1) +
@@ -114,14 +77,6 @@ protected:
         auto idx = run_command(cli("idx \"" + gtf.string() + "\" -o \"" + index.string() + "\""));
         ASSERT_EQ(idx.exit_code, 0) << idx.output;
     }
-
-    void TearDown() override {
-        for(const fs::path& file : {gtf, index, query, output}) {
-            fs::remove(file);
-        }
-    }
-
-    std::string cli(const std::string& args) { return "\"" + cli_path + "\" " + args; }
 
     // The rows of `match` for the query lines; the same from both read modes.
     std::string match(const std::string& query_lines, const std::string& options = "") {
@@ -248,8 +203,8 @@ TEST_F(CLIMatchE2ETest, AMalformedQueryLineIsAnError) {
 
 TEST_F(CLIMatchE2ETest, AChainWithNoStrandIsNotChecked) {
     // A BED4 target has no strand column: a query of any strand is compared.
-    const fs::path bed = fs::temp_directory_path() / "genogrove_match_nostrand.bed";
-    const fs::path links = fs::temp_directory_path() / "genogrove_match_nostrand.tsv";
+    const fs::path bed = tmp_dir / "genogrove_match_nostrand.bed";
+    const fs::path links = tmp_dir / "genogrove_match_nostrand.tsv";
     write_file(bed, "chr1\t100\t500\ta\nchr1\t600\t900\tb\nchr2\t100\t200\tc\n");
     write_file(links, "c\ta\tfirst:c1\na\tb\tnext:c1\n");
     auto idx = run_command(cli("idx \"" + bed.string() + "\" --links \"" + links.string() +
@@ -258,8 +213,6 @@ TEST_F(CLIMatchE2ETest, AChainWithNoStrandIsNotChecked) {
 
     EXPECT_EQ(match(bed12("r", '+', {{100, 500}, {600, 900}})), "r\tc1\tfull\t2/2\n");
     EXPECT_EQ(match(bed12("r", '-', {{100, 500}, {600, 900}})), "r\tc1\tfull\t2/2\n");
-    fs::remove(bed);
-    fs::remove(links);
 }
 
 TEST_F(CLIMatchE2ETest, StrandMustAgreeUnlessTheQueryHasNone) {
@@ -286,7 +239,7 @@ TEST_F(CLIMatchE2ETest, AUserChainOnABedIndex) {
     // target_links.bed: geneA chr1:100-500, geneB chr1:600-900, geneC chr2:200-400.
     // geneC starts the chain c1: geneA, geneB.
     const fs::path data = fs::current_path() / "cli" / "data" / "target_links.bed";
-    const fs::path links = fs::temp_directory_path() / "genogrove_match_links.tsv";
+    const fs::path links = tmp_dir / "genogrove_match_links.tsv";
     write_file(links, "geneC\tgeneA\tfirst:c1\ngeneA\tgeneB\tnext:c1\n");
     auto idx = run_command(cli("idx \"" + data.string() + "\" --links \"" + links.string() +
                                "\" -o \"" + index.string() + "\""));
@@ -294,7 +247,6 @@ TEST_F(CLIMatchE2ETest, AUserChainOnABedIndex) {
 
     EXPECT_EQ(match(bed12("r", '.', {{100, 500}, {600, 900}})), "r\tc1\tfull\t2/2\n");
     EXPECT_EQ(match(bed12("r", '.', {{600, 900}})), "r\tc1\tcontained\t1/1\n");
-    fs::remove(links);
 }
 
 TEST_F(CLIMatchE2ETest, WritesToAnOutputFile) {
