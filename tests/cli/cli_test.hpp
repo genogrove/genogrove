@@ -87,6 +87,8 @@ protected:
         ASSERT_TRUE(std::filesystem::exists(cli_path)) << "CLI binary not found: " << cli_path;
     }
 
+    // Pass -k 3 when a test builds a tree (idx, isec -t): the fixtures are small,
+    // and only a low order makes the tree split.
     std::string cli(const std::string& args) { return "\"" + cli_path + "\" " + args; }
 };
 

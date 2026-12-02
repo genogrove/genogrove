@@ -74,7 +74,9 @@ protected:
             gtf_line("transcript", 1101, 1400, '-', g2 + " transcript_id \"T3\";") +
             gtf_line("exon", 1101, 1200, '-', g2 + " transcript_id \"T3\";") +
             gtf_line("exon", 1301, 1400, '-', g2 + " transcript_id \"T3\";"));
-        auto idx = run_command(cli("idx \"" + gtf.string() + "\" -o \"" + index.string() + "\""));
+        auto idx = run_command(cli(
+            "idx -k 3 \"" + gtf.string() + "\" -o \"" + index.string() + "\""
+        ));
         ASSERT_EQ(idx.exit_code, 0) << idx.output;
     }
 
@@ -207,7 +209,7 @@ TEST_F(CLIMatchE2ETest, AChainWithNoStrandIsNotChecked) {
     const fs::path links = tmp_dir / "genogrove_match_nostrand.tsv";
     write_file(bed, "chr1\t100\t500\ta\nchr1\t600\t900\tb\nchr2\t100\t200\tc\n");
     write_file(links, "c\ta\tfirst:c1\na\tb\tnext:c1\n");
-    auto idx = run_command(cli("idx \"" + bed.string() + "\" --links \"" + links.string() +
+    auto idx = run_command(cli("idx -k 3 \"" + bed.string() + "\" --links \"" + links.string() +
                                "\" -o \"" + index.string() + "\""));
     ASSERT_EQ(idx.exit_code, 0) << idx.output;
 
@@ -241,7 +243,7 @@ TEST_F(CLIMatchE2ETest, AUserChainOnABedIndex) {
     const fs::path data = fs::current_path() / "cli" / "data" / "target_links.bed";
     const fs::path links = tmp_dir / "genogrove_match_links.tsv";
     write_file(links, "geneC\tgeneA\tfirst:c1\ngeneA\tgeneB\tnext:c1\n");
-    auto idx = run_command(cli("idx \"" + data.string() + "\" --links \"" + links.string() +
+    auto idx = run_command(cli("idx -k 3 \"" + data.string() + "\" --links \"" + links.string() +
                                "\" -o \"" + index.string() + "\""));
     ASSERT_EQ(idx.exit_code, 0) << idx.output;
 

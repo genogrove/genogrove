@@ -67,7 +67,7 @@ TEST_F(CLIIntersectE2ETest, NoSubcommandExitsWithError) {
 
 TEST_F(CLIIntersectE2ETest, IntersectNamedArgs) {
     auto result = run_command(cli(
-        "isec -q \"" + query_path.string() + "\" -t \"" + target_path.string() + "\""
+        "isec -q \"" + query_path.string() + "\" -k 3 -t \"" + target_path.string() + "\""
     ));
     EXPECT_EQ(result.exit_code, 0);
     // chr1:150-250 overlaps chr1:100-500
@@ -84,7 +84,7 @@ TEST_F(CLIIntersectE2ETest, IntersectNamedArgs) {
 
 TEST_F(CLIIntersectE2ETest, IntersectPositionalArgs) {
     auto result = run_command(cli(
-        "isec \"" + query_path.string() + "\" \"" + target_path.string() + "\""
+        "isec -k 3 \"" + query_path.string() + "\" \"" + target_path.string() + "\""
     ));
     EXPECT_EQ(result.exit_code, 0);
     EXPECT_NE(result.output.find("chr1\t100\t500"), std::string::npos);
@@ -97,7 +97,7 @@ TEST_F(CLIIntersectE2ETest, IntersectPositionalArgs) {
 
 TEST_F(CLIIntersectE2ETest, IntersectOutputToFile) {
     auto result = run_command(cli(
-        "isec -q \"" + query_path.string() + "\" -t \"" + target_path.string() +
+        "isec -q \"" + query_path.string() + "\" -k 3 -t \"" + target_path.string() +
         "\" -o \"" + tmp_output.string() + "\""
     ));
     EXPECT_EQ(result.exit_code, 0);
@@ -137,7 +137,7 @@ TEST_F(CLIIntersectE2ETest, OutputThatIsTheQueryIsRejectedAndTheQueryIsKept) {
     const std::string before = read_all(query);
 
     auto result = run_command(cli(
-        "isec -q \"" + query.string() + "\" -t \"" + target.string() +
+        "isec -q \"" + query.string() + "\" -k 3 -t \"" + target.string() +
         "\" -o \"" + query.string() + "\""
     ));
 
@@ -157,7 +157,7 @@ TEST_F(CLIIntersectE2ETest, FailedRunKeepsTheExistingOutputAndLeavesNoTemporaryF
     }
 
     auto result = run_command(cli(
-        "isec -q \"" + query_path.string() + "\" -t \"" + bad_target.string() +
+        "isec -q \"" + query_path.string() + "\" -k 3 -t \"" + bad_target.string() +
         "\" -o \"" + output.string() + "\""
     ));
 
@@ -171,7 +171,7 @@ TEST_F(CLIIntersectE2ETest, SuccessfulRunLeavesOnlyTheOutputFile) {
     const fs::path output = dir / "out.bed";
 
     auto result = run_command(cli(
-        "isec -q \"" + query_path.string() + "\" -t \"" + target_path.string() +
+        "isec -q \"" + query_path.string() + "\" -k 3 -t \"" + target_path.string() +
         "\" -o \"" + output.string() + "\""
     ));
 
@@ -182,7 +182,7 @@ TEST_F(CLIIntersectE2ETest, SuccessfulRunLeavesOnlyTheOutputFile) {
 
 TEST_F(CLIIntersectE2ETest, OutputToDevNullSucceedsAndLeavesTheDeviceAlone) {
     auto result = run_command(cli(
-        "isec -q \"" + query_path.string() + "\" -t \"" + target_path.string() +
+        "isec -q \"" + query_path.string() + "\" -k 3 -t \"" + target_path.string() +
         "\" -o /dev/null"
     ));
 
@@ -195,7 +195,7 @@ TEST_F(CLIIntersectE2ETest, OutputToDevNullSucceedsAndLeavesTheDeviceAlone) {
 // ==========================================
 
 TEST_F(CLIIntersectE2ETest, MissingQueryfile) {
-    auto result = run_command(cli("isec -t \"" + target_path.string() + "\""));
+    auto result = run_command(cli("isec -k 3 -t \"" + target_path.string() + "\""));
     EXPECT_NE(result.exit_code, 0);
     EXPECT_NE(result.output.find("queryfile is required"), std::string::npos);
 }
@@ -210,7 +210,7 @@ TEST_F(CLIIntersectE2ETest, MissingTargetAndIndex) {
 
 TEST_F(CLIIntersectE2ETest, NonexistentQueryfile) {
     auto result = run_command(cli(
-        "isec -q /nonexistent/path.bed -t \"" + target_path.string() + "\""
+        "isec -q /nonexistent/path.bed -k 3 -t \"" + target_path.string() + "\""
     ));
     EXPECT_NE(result.exit_code, 0);
     EXPECT_NE(result.output.find("file does not exist"), std::string::npos);
@@ -240,7 +240,7 @@ TEST_F(CLIIntersectE2ETest, UnsupportedQueryFormatRejected) {
         out << ">seq1\nACGTACGT\n";
     }
     auto result = run_command(cli(
-        "isec -q \"" + fa.string() + "\" -t \"" + target_path.string() + "\""
+        "isec -q \"" + fa.string() + "\" -k 3 -t \"" + target_path.string() + "\""
     ));
     EXPECT_NE(result.exit_code, 0);
     EXPECT_NE(result.output.find("must be BED"), std::string::npos) << result.output;
@@ -284,7 +284,7 @@ TEST_F(CLIIntersectE2ETest, IntersectWithPrebuiltIndex) {
     // Build an index with `idx`, then search it via `intersect -i` with no -t,
     // which proves the prebuilt index — not a target file — was consumed.
     auto idx_result = run_command(cli(
-        "idx \"" + target_path.string() + "\" -o \"" + tmp_index.string() + "\""
+        "idx -k 3 \"" + target_path.string() + "\" -o \"" + tmp_index.string() + "\""
     ));
     ASSERT_EQ(idx_result.exit_code, 0) << idx_result.output;
     ASSERT_TRUE(fs::exists(tmp_index));
@@ -303,7 +303,7 @@ TEST_F(CLIIntersectE2ETest, IntersectWithPrebuiltIndexInPlace) {
     // --in-place reads the .gg on disk via grove_view instead of loading it
     // whole; results must be identical to the eager -i path.
     auto idx_result = run_command(cli(
-        "idx \"" + target_path.string() + "\" -o \"" + tmp_index.string() + "\""
+        "idx -k 3 \"" + target_path.string() + "\" -o \"" + tmp_index.string() + "\""
     ));
     ASSERT_EQ(idx_result.exit_code, 0) << idx_result.output;
 
@@ -321,7 +321,7 @@ TEST_F(CLIIntersectE2ETest, InPlaceRequiresIndex) {
     // --in-place has nothing to read in place without a prebuilt index (-i);
     // a -t target is built in memory.
     auto result = run_command(cli(
-        "isec -q \"" + query_path.string() + "\" -t \"" + target_path.string() +
+        "isec -q \"" + query_path.string() + "\" -k 3 -t \"" + target_path.string() +
         "\" --in-place"
     ));
     EXPECT_NE(result.exit_code, 0);
@@ -333,7 +333,7 @@ TEST_F(CLIIntersectE2ETest, OrderRejectedWithPrebuiltIndex) {
     // -k only shapes a tree built from -t; a prebuilt index keeps its own
     // order, so passing both must fail loudly instead of silently ignoring -k.
     auto idx_result = run_command(cli(
-        "idx \"" + target_path.string() + "\" -o \"" + tmp_index.string() + "\""
+        "idx -k 3 \"" + target_path.string() + "\" -o \"" + tmp_index.string() + "\""
     ));
     ASSERT_EQ(idx_result.exit_code, 0) << idx_result.output;
 
@@ -351,12 +351,12 @@ TEST_F(CLIIntersectE2ETest, TargetRejectedWithPrebuiltIndex) {
     // leaving the user believing the target was searched. The target here
     // does not even exist, which the old code never checked once -i was set.
     auto idx_result = run_command(cli(
-        "idx \"" + target_path.string() + "\" -o \"" + tmp_index.string() + "\""
+        "idx -k 3 \"" + target_path.string() + "\" -o \"" + tmp_index.string() + "\""
     ));
     ASSERT_EQ(idx_result.exit_code, 0) << idx_result.output;
 
     auto result = run_command(cli(
-        "isec -q \"" + query_path.string() + "\" -t \"" +
+        "isec -q \"" + query_path.string() + "\" -k 3 -t \"" +
         (test_data_dir / "missing.bed").string() + "\" -i \"" +
         tmp_index.string() + "\""
     ));
@@ -391,7 +391,7 @@ TEST_F(CLIIntersectE2ETest, InPlaceQueriesIndexWithMetadataEdges) {
     }
 
     auto idx = run_command(cli(
-        "idx \"" + links_target.string() + "\" --links \"" + meta_links.string() +
+        "idx -k 3 \"" + links_target.string() + "\" --links \"" + meta_links.string() +
         "\" -o \"" + tmp_index.string() + "\""
     ));
     ASSERT_EQ(idx.exit_code, 0) << idx.output;
@@ -414,7 +414,7 @@ TEST_F(CLIIntersectE2ETest, GffIntersectFromTarget) {
     // Build the grove on the fly from a GFF target and query with a GFF file.
     auto result = run_command(cli(
         "isec -q \"" + gff_query_path.string() +
-        "\" -t \"" + gff_target_path.string() + "\""
+        "\" -k 3 -t \"" + gff_target_path.string() + "\""
     ));
     EXPECT_EQ(result.exit_code, 0) << result.output;
     // chr1:151-250 overlaps gene1 at chr1:101-500
@@ -429,10 +429,10 @@ TEST_F(CLIIntersectE2ETest, GffIntersectUniquePrintsTheQueriesWithAHit) {
     // The two queries on chr1 overlap a gene, the one on chr2 does not. A GFF
     // query (1-based) prints the same 0-based, half-open rows as a BED query.
     auto idx_result = run_command(cli(
-        "idx \"" + gff_target_path.string() + "\" -o \"" + tmp_gff_index.string() + "\""
+        "idx -k 3 \"" + gff_target_path.string() + "\" -o \"" + tmp_gff_index.string() + "\""
     ));
     ASSERT_EQ(idx_result.exit_code, 0) << idx_result.output;
-    const std::string from_target = " -t \"" + gff_target_path.string() + "\"";
+    const std::string from_target = " -k 3 -t \"" + gff_target_path.string() + "\"";
     const std::string from_index = " -i \"" + tmp_gff_index.string() + "\"";
 
     for (const fs::path& query : {query_path, gff_query_path}) {
@@ -448,10 +448,10 @@ TEST_F(CLIIntersectE2ETest, GffIntersectUniquePrintsTheQueriesWithAHit) {
 TEST_F(CLIIntersectE2ETest, GffIntersectCountPrintsEachQueryWithItsNumberOfHits) {
     // Each query on chr1 overlaps one gene, the one on chr2 overlaps none.
     auto idx_result = run_command(cli(
-        "idx \"" + gff_target_path.string() + "\" -o \"" + tmp_gff_index.string() + "\""
+        "idx -k 3 \"" + gff_target_path.string() + "\" -o \"" + tmp_gff_index.string() + "\""
     ));
     ASSERT_EQ(idx_result.exit_code, 0) << idx_result.output;
-    const std::string from_target = " -t \"" + gff_target_path.string() + "\"";
+    const std::string from_target = " -k 3 -t \"" + gff_target_path.string() + "\"";
     const std::string from_index = " -i \"" + tmp_gff_index.string() + "\"";
 
     for (const fs::path& query : {query_path, gff_query_path}) {
@@ -468,10 +468,10 @@ TEST_F(CLIIntersectE2ETest, GffIntersectCountPrintsEachQueryWithItsNumberOfHits)
 TEST_F(CLIIntersectE2ETest, GffIntersectInvertPrintsTheQueryWithNoHit) {
     // Only the query on chr2 overlaps no gene.
     auto idx_result = run_command(cli(
-        "idx \"" + gff_target_path.string() + "\" -o \"" + tmp_gff_index.string() + "\""
+        "idx -k 3 \"" + gff_target_path.string() + "\" -o \"" + tmp_gff_index.string() + "\""
     ));
     ASSERT_EQ(idx_result.exit_code, 0) << idx_result.output;
-    const std::string from_target = " -t \"" + gff_target_path.string() + "\"";
+    const std::string from_target = " -k 3 -t \"" + gff_target_path.string() + "\"";
     const std::string from_index = " -i \"" + tmp_gff_index.string() + "\"";
 
     for (const fs::path& query : {query_path, gff_query_path}) {
@@ -489,7 +489,7 @@ TEST_F(CLIIntersectE2ETest, GffIntersectWithPrebuiltIndex) {
     // Build a GFF .gg, then intersect via -i — the .gg header tells intersect
     // it's a GFF payload so it dispatches to the GFF handler.
     auto idx_result = run_command(cli(
-        "idx \"" + gff_target_path.string() + "\" -o \"" + tmp_gff_index.string() + "\""
+        "idx -k 3 \"" + gff_target_path.string() + "\" -o \"" + tmp_gff_index.string() + "\""
     ));
     ASSERT_EQ(idx_result.exit_code, 0) << idx_result.output;
     ASSERT_TRUE(fs::exists(tmp_gff_index));
@@ -506,7 +506,7 @@ TEST_F(CLIIntersectE2ETest, GffIntersectWithPrebuiltIndex) {
 TEST_F(CLIIntersectE2ETest, GffIntersectWithPrebuiltIndexInPlace) {
     // GFF payload read in place: same dispatch + results as the eager -i path.
     auto idx_result = run_command(cli(
-        "idx \"" + gff_target_path.string() + "\" -o \"" + tmp_gff_index.string() + "\""
+        "idx -k 3 \"" + gff_target_path.string() + "\" -o \"" + tmp_gff_index.string() + "\""
     ));
     ASSERT_EQ(idx_result.exit_code, 0) << idx_result.output;
 
@@ -532,7 +532,7 @@ TEST_F(CLIIntersectE2ETest, CrossTypeBedQueryAgainstGffTarget) {
     // 500-600 misses gene3 (chr2 201-400).
     auto result = run_command(cli(
         "isec -q \"" + query_path.string() +
-        "\" -t \"" + gff_target_path.string() + "\""
+        "\" -k 3 -t \"" + gff_target_path.string() + "\""
     ));
     EXPECT_EQ(result.exit_code, 0) << result.output;
     EXPECT_NE(result.output.find("chr1\t101\t500"), std::string::npos) << result.output;
@@ -544,7 +544,7 @@ TEST_F(CLIIntersectE2ETest, CrossTypeGffQueryAgainstBedIndex) {
     // GFF query, prebuilt BED index -> BED-format output rows. query.gff
     // 151-250 and 851-950 overlap the BED targets at chr1 100-500 and 600-900.
     auto idx_result = run_command(cli(
-        "idx \"" + target_path.string() + "\" -o \"" + tmp_index.string() + "\""
+        "idx -k 3 \"" + target_path.string() + "\" -o \"" + tmp_index.string() + "\""
     ));
     ASSERT_EQ(idx_result.exit_code, 0) << idx_result.output;
 
@@ -568,7 +568,7 @@ TEST_F(CLIIntersectE2ETest, CrossTypeGffQueryAgainstBedIndex) {
 TEST_F(CLIIntersectE2ETest, VcfQueryAgainstBedTarget) {
     auto result = run_command(cli(
         "isec -q \"" + vcf_query_path.string() +
-        "\" -t \"" + target_path.string() + "\""
+        "\" -k 3 -t \"" + target_path.string() + "\""
     ));
     EXPECT_EQ(result.exit_code, 0) << result.output;
     EXPECT_NE(result.output.find("chr1\t100\t500"), std::string::npos) << result.output;
@@ -579,7 +579,7 @@ TEST_F(CLIIntersectE2ETest, VcfQueryAgainstBedTarget) {
 TEST_F(CLIIntersectE2ETest, VcfQueryInvertPrintsTheVariantWithNoHit) {
     auto result = run_command(cli(
         "isec --invert -q \"" + vcf_query_path.string() +
-        "\" -t \"" + target_path.string() + "\""
+        "\" -k 3 -t \"" + target_path.string() + "\""
     ));
     EXPECT_EQ(result.exit_code, 0) << result.output;
     EXPECT_EQ(result.output, "chr2\t549\t550\n") << result.output;
@@ -588,7 +588,7 @@ TEST_F(CLIIntersectE2ETest, VcfQueryInvertPrintsTheVariantWithNoHit) {
 TEST_F(CLIIntersectE2ETest, VcfQueryCountPrintsEachVariantWithItsNumberOfHits) {
     auto result = run_command(cli(
         "isec -c -q \"" + vcf_query_path.string() +
-        "\" -t \"" + target_path.string() + "\""
+        "\" -k 3 -t \"" + target_path.string() + "\""
     ));
     EXPECT_EQ(result.exit_code, 0) << result.output;
     EXPECT_EQ(result.output,
@@ -601,7 +601,7 @@ TEST_F(CLIIntersectE2ETest, VcfQueryAgainstGffTarget) {
     // gene1 (chr1 101-500) and gene2 (chr1 601-900); chr2 misses gene3.
     auto result = run_command(cli(
         "isec -q \"" + vcf_query_path.string() +
-        "\" -t \"" + gff_target_path.string() + "\""
+        "\" -k 3 -t \"" + gff_target_path.string() + "\""
     ));
     EXPECT_EQ(result.exit_code, 0) << result.output;
     EXPECT_NE(result.output.find("chr1\t101\t500"), std::string::npos) << result.output;
@@ -613,7 +613,7 @@ TEST_F(CLIIntersectE2ETest, VcfQueryAgainstPrebuiltIndexInPlace) {
     // A VCF query touches only the query side, so --in-place partial-read of a
     // BED index works unchanged — proves query/payload independence end to end.
     auto idx_result = run_command(cli(
-        "idx \"" + target_path.string() + "\" -o \"" + tmp_index.string() + "\""
+        "idx -k 3 \"" + target_path.string() + "\" -o \"" + tmp_index.string() + "\""
     ));
     ASSERT_EQ(idx_result.exit_code, 0) << idx_result.output;
 
@@ -644,7 +644,7 @@ protected:
         ASSERT_NO_FATAL_FAILURE(CLIIntersectE2ETest::SetUp());
         hops_query = tmp_dir / "genogrove_e2e_hops_query.bed";
         auto idx = run_command(cli(
-            "idx \"" + (test_data_dir / "target_links.bed").string() +
+            "idx -k 3 \"" + (test_data_dir / "target_links.bed").string() +
             "\" --links \"" + (test_data_dir / "links.tsv").string() +
             "\" -o \"" + tmp_index.string() + "\""
         ));
@@ -723,7 +723,7 @@ TEST_F(CLIIntersectHopsE2ETest, InPlaceHopsOnIndexWithoutLinksWarnsAndReachesNot
     // block, so the in-place path warns on stderr and walks an empty graph
     // instead of erroring like the eager path does.
     auto idx = run_command(cli(
-        "idx \"" + target_path.string() + "\" -o \"" + tmp_index.string() + "\""
+        "idx -k 3 \"" + target_path.string() + "\" -o \"" + tmp_index.string() + "\""
     ));
     ASSERT_EQ(idx.exit_code, 0) << idx.output;
     write_file(hops_query, "chr1\t150\t250\n");
@@ -738,7 +738,7 @@ TEST_F(CLIIntersectHopsE2ETest, UniquePrintsEachQueryWithAHitOneTime) {
     // Two hits (geneA and geneB), no hit, one hit (geneC).
     write_file(hops_query, "chr1\t450\t650\nchr1\t550\t560\nchr2\t250\t260\n");
     const std::string from_target = cli(
-        "isec --unique -q \"" + hops_query.string() + "\" -t \"" +
+        "isec --unique -q \"" + hops_query.string() + "\" -k 3 -t \"" +
         (test_data_dir / "target_links.bed").string() + "\"");
 
     for (const std::string& command : {isec_hops("-u"), isec_hops("-u --in-place"), from_target}) {
@@ -752,7 +752,7 @@ TEST_F(CLIIntersectHopsE2ETest, InvertPrintsEachQueryWithNoHitOneTime) {
     // Two hits, no hit, one hit, and a chromosome that the target does not have.
     write_file(hops_query, "chr1\t450\t650\nchr1\t550\t560\nchr2\t250\t260\nchrX\t1\t2\n");
     const std::string from_target = cli(
-        "isec --invert -q \"" + hops_query.string() + "\" -t \"" +
+        "isec --invert -q \"" + hops_query.string() + "\" -k 3 -t \"" +
         (test_data_dir / "target_links.bed").string() + "\"");
 
     for (const std::string& command :
@@ -767,7 +767,7 @@ TEST_F(CLIIntersectHopsE2ETest, CountPrintsEachQueryWithItsNumberOfHits) {
     // Two hits, no hit, one hit, and a chromosome that the target does not have.
     write_file(hops_query, "chr1\t450\t650\nchr1\t550\t560\nchr2\t250\t260\nchrX\t1\t2\n");
     const std::string from_target = cli(
-        "isec --count -q \"" + hops_query.string() + "\" -t \"" +
+        "isec --count -q \"" + hops_query.string() + "\" -k 3 -t \"" +
         (test_data_dir / "target_links.bed").string() + "\"");
 
     for (const std::string& command : {isec_hops("-c"), isec_hops("-c --in-place"), from_target}) {
@@ -803,7 +803,7 @@ TEST_F(CLIIntersectHopsE2ETest, QueryModesAreRejectedWithHopsChainAndEachOther) 
 TEST_F(CLIIntersectHopsE2ETest, HopsRequiresIndex) {
     write_file(hops_query, "chr1\t150\t250\n");
     auto result = run_command(cli(
-        "isec -q \"" + hops_query.string() + "\" -t \"" + target_path.string() +
+        "isec -q \"" + hops_query.string() + "\" -k 3 -t \"" + target_path.string() +
         "\" --hops 1"
     ));
     EXPECT_NE(result.exit_code, 0);
@@ -813,7 +813,7 @@ TEST_F(CLIIntersectHopsE2ETest, HopsRequiresIndex) {
 
 TEST_F(CLIIntersectHopsE2ETest, HopsRejectsIndexBuiltWithoutLinks) {
     auto idx = run_command(cli(
-        "idx \"" + target_path.string() + "\" -o \"" + tmp_index.string() + "\""
+        "idx -k 3 \"" + target_path.string() + "\" -o \"" + tmp_index.string() + "\""
     ));
     ASSERT_EQ(idx.exit_code, 0) << idx.output;
     write_file(hops_query, "chr1\t150\t250\n");
@@ -838,7 +838,7 @@ TEST_F(CLIIntersectHopsE2ETest, HopsOnAGffIndexFollowsModelEdgesAndUserLinks) {
         "chr1\tt\texon\t1001\t1100\t.\t+\t.\tgene_id \"G2\"; transcript_id \"T2\";\n";
     write_file(gtf, lines);
     write_file(links, "name:name\tg1\tg2\tregulates\nname:name\te1\tt2\tbinds\n");
-    const std::string build = "idx \"" + gtf.string() + "\" -o \"" + tmp_index.string() + "\"";
+    const std::string build = "idx -k 3 \"" + gtf.string() + "\" -o \"" + tmp_index.string() + "\"";
     auto idx = run_command(cli(build + " --links \"" + links.string() + "\""));
     EXPECT_EQ(idx.exit_code, 0) << idx.output;
 
@@ -909,7 +909,9 @@ TEST_F(CLIIntersectHopsE2ETest, HopsLeavesTheChainOfATranscriptAtASharedExon) {
         "chr1\tt\ttranscript\t101\t280\t.\t+\t.\tgene_id \"G1\"; transcript_id \"T3\";\n"
         "chr1\tt\texon\t101\t200\t.\t+\t.\tgene_id \"G1\"; transcript_id \"T3\";\n"
         "chr1\tt\texon\t251\t280\t.\t+\t.\tgene_id \"G1\"; transcript_id \"T3\";\n");
-    auto idx = run_command(cli("idx \"" + gtf.string() + "\" -o \"" + tmp_index.string() + "\""));
+    auto idx = run_command(cli(
+        "idx -k 3 \"" + gtf.string() + "\" -o \"" + tmp_index.string() + "\""
+    ));
     EXPECT_EQ(idx.exit_code, 0) << idx.output;
 
     const std::string q = "chr1\t349\t351\t";
@@ -960,7 +962,9 @@ TEST_F(CLIIntersectHopsE2ETest, HopsOnAGffIndexWithNoEdges) {
     // count them, so it prints the overlap row only.
     fs::path gtf = tmp_dir / "genogrove_e2e_hops_noedge.gtf";
     write_file(gtf, "chr1\tt\tenhancer\t101\t400\t.\t+\t.\tname \"x\";\n");
-    auto idx = run_command(cli("idx \"" + gtf.string() + "\" -o \"" + tmp_index.string() + "\""));
+    auto idx = run_command(cli(
+        "idx -k 3 \"" + gtf.string() + "\" -o \"" + tmp_index.string() + "\""
+    ));
     EXPECT_EQ(idx.exit_code, 0) << idx.output;
     write_file(hops_query, "chr1\t149\t151\n");
 
@@ -991,7 +995,9 @@ TEST_F(CLIIntersectHopsE2ETest, ChainListsEveryMemberOfATranscript) {
         "chr2\tt\ttranscript\t101\t400\t.\t-\t.\tgene_id \"G2\"; transcript_id \"T3\";\n"
         "chr2\tt\texon\t101\t200\t.\t-\t.\tgene_id \"G2\"; transcript_id \"T3\"; exon_id \"left\";\n"
         "chr2\tt\texon\t301\t400\t.\t-\t.\tgene_id \"G2\"; transcript_id \"T3\"; exon_id \"right\";\n");
-    auto idx = run_command(cli("idx \"" + gtf.string() + "\" -o \"" + tmp_index.string() + "\""));
+    auto idx = run_command(cli(
+        "idx -k 3 \"" + gtf.string() + "\" -o \"" + tmp_index.string() + "\""
+    ));
     ASSERT_EQ(idx.exit_code, 0) << idx.output;
 
     // The full chain of each transcript hit. E1 is a member of both chains.
@@ -1011,7 +1017,7 @@ TEST_F(CLIIntersectHopsE2ETest, ChainListsEveryMemberOfATranscript) {
         "chr2\t301\t400\texon\tright\t-\tT3\t1\n"
         "chr2\t101\t200\texon\tleft\t-\tT3\t2\n";
     const std::string from_target =
-        cli("isec -q \"" + hops_query.string() + "\" -t \"" + gtf.string() + "\" --chain");
+        cli("isec -q \"" + hops_query.string() + "\" -k 3 -t \"" + gtf.string() + "\" --chain");
     const std::vector<std::pair<std::string, std::string>> cases = {
         {"chr1\t349\t351\n", chr1_rows},  // in exon E2: no row of its own, it is in the chain
         {"chr1\t249\t251\n", chr1_rows},  // between two exons: the same rows
@@ -1033,7 +1039,7 @@ TEST_F(CLIIntersectHopsE2ETest, ChainFromALinksFileOnABedIndex) {
     // is no part of it.
     fs::path links = tmp_dir / "genogrove_e2e_chain_links.tsv";
     write_file(links, "geneA\tgeneB\tfirst:c1\ngeneB\tgeneC\tnext:c1\ngeneA\tgeneC\tnear\n");
-    auto idx = run_command(cli("idx \"" + (test_data_dir / "target_links.bed").string() +
+    auto idx = run_command(cli("idx -k 3 \"" + (test_data_dir / "target_links.bed").string() +
                                "\" --links \"" + links.string() + "\" -o \"" +
                                tmp_index.string() + "\""));
     ASSERT_EQ(idx.exit_code, 0) << idx.output;
@@ -1065,7 +1071,7 @@ TEST_F(CLIIntersectHopsE2ETest, ChainRulesForAUserChain) {
     const std::string a = "chr1\t100\t500", b = "chr1\t600\t900", c = "chr2\t200\t400";
     const auto build = [&](const std::string& rows) {
         write_file(links, rows);
-        auto idx = run_command(cli("idx \"" + (test_data_dir / "target_links.bed").string() +
+        auto idx = run_command(cli("idx -k 3 \"" + (test_data_dir / "target_links.bed").string() +
                                    "\" --links \"" + links.string() + "\" -o \"" +
                                    tmp_index.string() + "\""));
         ASSERT_EQ(idx.exit_code, 0) << idx.output;
