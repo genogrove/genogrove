@@ -7,10 +7,11 @@
 #include <gtest/gtest.h>
 // standard
 #include <filesystem>
-#include <fstream>
 #include <sstream>
 #include <stdexcept>
 #include <string>
+
+#include "cli_test.hpp"
 
 // genogrove cli
 #include <handlers/links.hpp>
@@ -22,14 +23,6 @@ namespace ggs = genogrove::structure;
 namespace {
     std::stringstream tsv(const std::string& content) {
         return std::stringstream(content, std::ios::in | std::ios::binary);
-    }
-
-    // Write a links TSV to a temp file (apply_to_grove takes a path, not a stream).
-    fs::path write_tsv(const std::string& name, const std::string& content) {
-        fs::path p = fs::temp_directory_path() / name;
-        std::ofstream out(p);
-        out << content;
-        return p;
     }
 }
 
@@ -160,7 +153,10 @@ namespace {
     }
 }
 
-TEST(LinksApply, resolvesNamesDedupsAndCountsEdges) {
+// apply_to_grove takes a path, not a stream, so these tests write a file.
+class LinksApply : public TempDirTest {};
+
+TEST_F(LinksApply, resolvesNamesDedupsAndCountsEdges) {
     apply_grove g(4);
     handlers::name_to_key_map<std::string> nm;
     add_named(g, nm, "geneA", 10, 20);
@@ -169,7 +165,8 @@ TEST(LinksApply, resolvesNamesDedupsAndCountsEdges) {
 
     // A->B appears twice (exact dup -> collapsed); A->C with two distinct
     // metadata values -> two parallel edges. Expected distinct edges: 3.
-    fs::path tsv_path = write_tsv("gg_links_apply.tsv",
+    const fs::path tsv_path = tmp_dir / "links.tsv";
+    write_file(tsv_path,
         "geneA\tgeneB\n"
         "geneA\tgeneB\n"          // exact duplicate row -> collapsed
         "geneA\tgeneC\tstrong\n"
@@ -177,16 +174,15 @@ TEST(LinksApply, resolvesNamesDedupsAndCountsEdges) {
 
     std::size_t added = handlers::links::apply_to_grove(g, tsv_path.string(), nm);
     EXPECT_EQ(added, 3u);
-
-    fs::remove(tsv_path);
 }
 
-TEST(LinksApply, throwsOnNameNotInMap) {
+TEST_F(LinksApply, throwsOnNameNotInMap) {
     apply_grove g(4);
     handlers::name_to_key_map<std::string> nm;
     add_named(g, nm, "geneA", 10, 20);
 
-    fs::path tsv_path = write_tsv("gg_links_missing.tsv", "geneA\tnonexistent\n");
+    const fs::path tsv_path = tmp_dir / "links.tsv";
+    write_file(tsv_path, "geneA\tnonexistent\n");
 
     try {
         handlers::links::apply_to_grove(g, tsv_path.string(), nm);
@@ -194,8 +190,6 @@ TEST(LinksApply, throwsOnNameNotInMap) {
     } catch (const std::runtime_error& e) {
         EXPECT_NE(std::string(e.what()).find("nonexistent"), std::string::npos) << e.what();
     }
-
-    fs::remove(tsv_path);
 }
 
 TEST(LinksParse, tagColumnIsTheFirstColumnOfAGffLinksFile) {
