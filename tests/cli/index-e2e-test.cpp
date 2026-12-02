@@ -729,3 +729,49 @@ TEST_F(CLIIndexE2ETest, IndexWithLinksSkipsUnnamedBedRecords) {
     EXPECT_NE(bad.exit_code, 0);
     EXPECT_NE(bad.output.find("'geneB' which is not present"), std::string::npos) << bad.output;
 }
+
+// ==========================================
+// The default order gives the same rows as order 3
+// ==========================================
+
+TEST_F(CLIIndexE2ETest, DefaultOrderGivesTheRowsOfOrderThree) {
+    // 200 intervals on one chromosome: more than one node also at the default order.
+    const fs::path target = tmp_dir / "many.bed";
+    std::string records;
+    for(int i = 0; i < 200; ++i) {
+        records += "chr1\t" + std::to_string(i * 10) + "\t" + std::to_string(i * 10 + 10) + "\n";
+    }
+    write_file(target, records);
+    // In one leaf, over a leaf boundary, all intervals, no hit.
+    const fs::path query = tmp_dir / "query.bed";
+    write_file(query, "chr1\t15\t45\nchr1\t600\t700\nchr1\t0\t2000\nchr1\t5000\t5010\n");
+
+    const fs::path default_index = tmp_dir / "default.gg";
+    const fs::path order3_index = tmp_dir / "order3.gg";
+    ASSERT_EQ(run_command(cli(
+        "idx \"" + target.string() + "\" -o \"" + default_index.string() + "\""
+    )).exit_code, 0);
+    ASSERT_EQ(run_command(cli(
+        "idx -k 3 \"" + target.string() + "\" -o \"" + order3_index.string() + "\""
+    )).exit_code, 0);
+
+    std::ifstream in(default_index, std::ios::binary);
+    ASSERT_TRUE(in.is_open());
+    ASSERT_EQ(gio::gg_header::read(in).payload_type, gio::gg_payload_type::BED);
+    EXPECT_EQ((ggs::grove<gdt::interval, gio::bed_entry, std::string>::deserialize(in).get_order()),
+              64);
+
+    const std::string isec = "isec -q \"" + query.string() + "\" ";
+    const auto expected = run_command(cli(isec + "-k 3 -t \"" + target.string() + "\""));
+    ASSERT_EQ(expected.exit_code, 0) << expected.output;
+    EXPECT_NE(expected.output.find("1990\t2000"), std::string::npos) << expected.output;
+
+    for(const std::string& source : {"-t \"" + target.string() + "\"",
+                                     "-i \"" + default_index.string() + "\"",
+                                     "-i \"" + default_index.string() + "\" --in-place",
+                                     "-i \"" + order3_index.string() + "\" --in-place"}) {
+        const auto result = run_command(cli(isec + source));
+        EXPECT_EQ(result.exit_code, 0) << source;
+        EXPECT_EQ(result.output, expected.output) << source;
+    }
+}
