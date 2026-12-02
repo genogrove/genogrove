@@ -13,9 +13,11 @@
 
 namespace subcalls {
     // A B+ tree needs at least three slots per node to split; every subcommand
-    // that builds a grove shares this floor and defaults to it.
+    // that builds a grove shares this floor.
     constexpr int MIN_TREE_ORDER = 3;
-    constexpr int DEFAULT_TREE_ORDER = MIN_TREE_ORDER;
+    // Measured on 11 M BED intervals: index build, load and query time are near
+    // the lowest from 32 to 96; isec -t is best at 32 and gets slower above 64.
+    constexpr int DEFAULT_TREE_ORDER = 64;
 
     // Shared -k/--order check for the subcommands that take a tree order.
     inline void validate_tree_order(const cxxopts::ParseResult& args) {

@@ -81,7 +81,7 @@ static void BM_owns_interleaved(benchmark::State& state) {
     state.SetItemsProcessed(state.iterations() * (num_keys - 1));
 }
 
-// {keys, order}. Order 3 is the CLI default; 100 has dense leaves.
+// {keys, order}. Order 3 is the minimum; 100 has dense leaves.
 BENCHMARK(BM_owns_chain)
     ->ArgsProduct({{1000, 10000, 100000}, {3, 100}})
     ->Unit(benchmark::kMillisecond);

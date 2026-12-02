@@ -65,7 +65,7 @@ protected:
 
 TEST_F(CLIIndexE2ETest, IndexProducesDeserializableGrove) {
     auto result = run_command(cli(
-        "idx \"" + target_path.string() + "\" -o \"" + tmp_output.string() + "\""
+        "idx -k 3 \"" + target_path.string() + "\" -o \"" + tmp_output.string() + "\""
     ));
     EXPECT_EQ(result.exit_code, 0) << result.output;
     ASSERT_TRUE(fs::exists(tmp_output)) << "Index file was not created";
@@ -98,7 +98,7 @@ TEST_F(CLIIndexE2ETest, OutputThatIsTheInputIsRejectedAndTheInputIsKept) {
     const std::string before = read_all(input);
 
     auto result = run_command(cli(
-        "idx \"" + input.string() + "\" -o \"" + input.string() + "\""
+        "idx -k 3 \"" + input.string() + "\" -o \"" + input.string() + "\""
     ));
 
     EXPECT_NE(result.exit_code, 0);
@@ -113,7 +113,7 @@ TEST_F(CLIIndexE2ETest, OutputThatIsTheLinksFileIsRejectedAndTheLinksFileIsKept)
     const std::string before = read_all(links);
 
     auto result = run_command(cli(
-        "idx \"" + links_target_path.string() + "\" --links \"" + links.string() +
+        "idx -k 3 \"" + links_target_path.string() + "\" --links \"" + links.string() +
         "\" -o \"" + links.string() + "\""
     ));
 
@@ -132,7 +132,7 @@ TEST_F(CLIIndexE2ETest, DefaultOutputThatIsTheLinksFileIsRejectedAndTheLinksFile
     const std::string before = read_all(links);
 
     auto result = run_command(cli(
-        "idx \"" + input.string() + "\" --links \"" + links.string() + "\""
+        "idx -k 3 \"" + input.string() + "\" --links \"" + links.string() + "\""
     ));
 
     EXPECT_NE(result.exit_code, 0);
@@ -150,7 +150,7 @@ TEST_F(CLIIndexE2ETest, IndexDefaultsOutputPathToInputPlusGg) {
     fs::copy_file(target_path, tmp_bed, fs::copy_options::overwrite_existing);
     fs::path expected_gg = tmp_bed.string() + ".gg";
 
-    auto result = run_command(cli("idx \"" + tmp_bed.string() + "\""));
+    auto result = run_command(cli("idx -k 3 \"" + tmp_bed.string() + "\""));
     EXPECT_EQ(result.exit_code, 0) << result.output;
     EXPECT_TRUE(fs::exists(expected_gg)) << "Expected default index at " << expected_gg;
 }
@@ -163,7 +163,7 @@ TEST_F(CLIIndexE2ETest, IndexSortedFlagProducesSameRecordCount) {
     // target.bed is already coordinate-sorted within each chromosome, so the
     // sorted-append path must produce the same record set.
     auto result = run_command(cli(
-        "idx \"" + target_path.string() + "\" -s -o \"" + tmp_output.string() + "\""
+        "idx -k 3 \"" + target_path.string() + "\" -s -o \"" + tmp_output.string() + "\""
     ));
     EXPECT_EQ(result.exit_code, 0) << result.output;
     ASSERT_TRUE(fs::exists(tmp_output));
@@ -180,7 +180,7 @@ TEST_F(CLIIndexE2ETest, IndexSortedFlagProducesSameRecordCount) {
 
 TEST_F(CLIIndexE2ETest, IndexFileStartsWithGROVMagic) {
     auto result = run_command(cli(
-        "idx \"" + target_path.string() + "\" -o \"" + tmp_output.string() + "\""
+        "idx -k 3 \"" + target_path.string() + "\" -o \"" + tmp_output.string() + "\""
     ));
     ASSERT_EQ(result.exit_code, 0) << result.output;
     ASSERT_TRUE(fs::exists(tmp_output));
@@ -201,7 +201,7 @@ TEST_F(CLIIndexE2ETest, IndexFileStartsWithGROVMagic) {
 
 TEST_F(CLIIndexE2ETest, IndexProducesDeserializableGffGrove) {
     auto result = run_command(cli(
-        "idx \"" + gff_target_path.string() + "\" -o \"" + tmp_gff_output.string() + "\""
+        "idx -k 3 \"" + gff_target_path.string() + "\" -o \"" + tmp_gff_output.string() + "\""
     ));
     EXPECT_EQ(result.exit_code, 0) << result.output;
     ASSERT_TRUE(fs::exists(tmp_gff_output));
@@ -243,7 +243,7 @@ TEST_F(CLIIndexE2ETest, IndexGtfBuildsLinkedModelThatIsecQueries) {
     }
 
     auto result = run_command(cli(
-        "idx \"" + gtf_path.string() + "\" -o \"" + tmp_gff_output.string() + "\""
+        "idx -k 3 \"" + gtf_path.string() + "\" -o \"" + tmp_gff_output.string() + "\""
     ));
     ASSERT_EQ(result.exit_code, 0) << result.output;
 
@@ -312,7 +312,7 @@ TEST_F(CLIIndexE2ETest, IndexGtfBuildsLinkedModelThatIsecQueries) {
     for (const fs::path& query : {query_path, gff_query_path}) {
         for (const std::string& source : {"-i \"" + tmp_gff_output.string() + "\"",
                                          "-i \"" + tmp_gff_output.string() + "\" --in-place",
-                                         "-t \"" + gtf_path.string() + "\""}) {
+                                         "-k 3 -t \"" + gtf_path.string() + "\""}) {
             auto hits = run_command(cli("isec -q \"" + query.string() + "\" " + source));
             EXPECT_EQ(hits.exit_code, 0) << hits.output;
             EXPECT_EQ(hits.output, expected) << "query:" << query << " source:" << source;
@@ -320,7 +320,7 @@ TEST_F(CLIIndexE2ETest, IndexGtfBuildsLinkedModelThatIsecQueries) {
     }
 
     // The option of the earlier design is gone.
-    EXPECT_NE(run_command(cli("isec -q \"" + query_path.string() + "\" -t \"" +
+    EXPECT_NE(run_command(cli("isec -q \"" + query_path.string() + "\" -k 3 -t \"" +
                               gtf_path.string() + "\" --exons")).exit_code, 0);
 }
 
@@ -328,7 +328,7 @@ TEST_F(CLIIndexE2ETest, IsecRejectsAFlatGffIndex) {
     // A flat GFF index (payload type 2) has the same stream types as the linked
     // model. isec must stop on the header instead of misreading it.
     auto result = run_command(cli(
-        "idx \"" + gff_target_path.string() + "\" -o \"" + tmp_gff_output.string() + "\""
+        "idx -k 3 \"" + gff_target_path.string() + "\" -o \"" + tmp_gff_output.string() + "\""
     ));
     ASSERT_EQ(result.exit_code, 0) << result.output;
     {
@@ -357,7 +357,7 @@ TEST_F(CLIIndexE2ETest, IndexRejectsUnsupportedFormat) {
     }
 
     auto result = run_command(cli(
-        "idx \"" + fake_path.string() + "\" -o \"" + tmp_output.string() + "\""
+        "idx -k 3 \"" + fake_path.string() + "\" -o \"" + tmp_output.string() + "\""
     ));
     EXPECT_NE(result.exit_code, 0);
     EXPECT_NE(result.output.find("unsupported input format"), std::string::npos);
@@ -369,7 +369,7 @@ TEST_F(CLIIndexE2ETest, IndexRejectsUnsupportedFormat) {
 
 TEST_F(CLIIndexE2ETest, IndexWithLinksAddsGraphEdges) {
     auto result = run_command(cli(
-        "idx \"" + links_target_path.string() + "\" --links \"" + links_path.string() +
+        "idx -k 3 \"" + links_target_path.string() + "\" --links \"" + links_path.string() +
         "\" -o \"" + tmp_links_output.string() + "\""
     ));
     EXPECT_EQ(result.exit_code, 0) << result.output;
@@ -415,7 +415,7 @@ TEST_F(CLIIndexE2ETest, IndexWithLinksAttachesEdgeMetadata) {
     }
 
     auto result = run_command(cli(
-        "idx \"" + links_target_path.string() + "\" --links \"" + meta_links.string() +
+        "idx -k 3 \"" + links_target_path.string() + "\" --links \"" + meta_links.string() +
         "\" -o \"" + tmp_links_output.string() + "\""
     ));
     EXPECT_EQ(result.exit_code, 0) << result.output;
@@ -452,7 +452,7 @@ TEST_F(CLIIndexE2ETest, IndexWithLinksSamePairDifferentMetadataKeepsBoth) {
     }
 
     auto result = run_command(cli(
-        "idx \"" + links_target_path.string() + "\" --links \"" + multi_links.string() +
+        "idx -k 3 \"" + links_target_path.string() + "\" --links \"" + multi_links.string() +
         "\" -o \"" + tmp_links_output.string() + "\""
     ));
     EXPECT_EQ(result.exit_code, 0) << result.output;
@@ -475,7 +475,7 @@ TEST_F(CLIIndexE2ETest, IndexWithLinksUnresolvedNameFails) {
     }
 
     auto result = run_command(cli(
-        "idx \"" + links_target_path.string() + "\" --links \"" + bad_links.string() +
+        "idx -k 3 \"" + links_target_path.string() + "\" --links \"" + bad_links.string() +
         "\" -o \"" + tmp_links_output.string() + "\""
     ));
     EXPECT_NE(result.exit_code, 0);
@@ -497,7 +497,7 @@ TEST_F(CLIIndexE2ETest, IndexWithLinksDuplicateBedNameFails) {
     }
 
     auto result = run_command(cli(
-        "idx \"" + dup_bed.string() + "\" --links \"" + some_links.string() +
+        "idx -k 3 \"" + dup_bed.string() + "\" --links \"" + some_links.string() +
         "\" -o \"" + tmp_links_output.string() + "\""
     ));
     EXPECT_NE(result.exit_code, 0);
@@ -516,7 +516,7 @@ TEST_F(CLIIndexE2ETest, IndexWithLinksDeduplicatesRepeatedEdges) {
     }
 
     auto result = run_command(cli(
-        "idx \"" + links_target_path.string() + "\" --links \"" + dup_edge_links.string() +
+        "idx -k 3 \"" + links_target_path.string() + "\" --links \"" + dup_edge_links.string() +
         "\" -o \"" + tmp_links_output.string() + "\""
     ));
     EXPECT_EQ(result.exit_code, 0) << result.output;
@@ -542,7 +542,7 @@ TEST_F(CLIIndexE2ETest, IndexGffLinksAddsGraphEdges) {
     }
 
     auto result = run_command(cli(
-        "idx \"" + gff_target_path.string() + "\" --links \"" + gff_links.string() +
+        "idx -k 3 \"" + gff_target_path.string() + "\" --links \"" + gff_links.string() +
         "\" -o \"" + tmp_links_output.string() + "\""
     ));
     EXPECT_EQ(result.exit_code, 0) << result.output;
@@ -574,7 +574,7 @@ TEST_F(CLIIndexE2ETest, IndexGffLinksWithoutTagColumnFails) {
     // links.tsv has BED rows (nameA, nameB): a GFF index needs the tag column.
     const fs::path output = tmp_dir / "genogrove_idx_no_tag_column.gg";
     auto result = run_command(cli(
-        "idx \"" + gff_target_path.string() + "\" --links \"" + links_path.string() +
+        "idx -k 3 \"" + gff_target_path.string() + "\" --links \"" + links_path.string() +
         "\" -o \"" + output.string() + "\""
     ));
     EXPECT_NE(result.exit_code, 0);
@@ -598,7 +598,7 @@ TEST_F(CLIIndexE2ETest, IndexGffLinksUnknownOrAmbiguousNameFails) {
             std::ofstream out(some_links);
             out << rows;
         }
-        return run_command(cli("idx \"" + dup_gff.string() + "\" --links \"" +
+        return run_command(cli("idx -k 3 \"" + dup_gff.string() + "\" --links \"" +
                                some_links.string() + "\" -o \"" + output.string() + "\""));
     };
 
@@ -622,7 +622,7 @@ TEST_F(CLIIndexE2ETest, IndexGffLinksUnknownOrAmbiguousNameFails) {
 TEST_F(CLIIndexE2ETest, IndexGffNameTagOptionIsGone) {
     // The tags are in the links file now.
     auto result = run_command(cli(
-        "idx \"" + links_target_path.string() + "\" --links \"" + links_path.string() +
+        "idx -k 3 \"" + links_target_path.string() + "\" --links \"" + links_path.string() +
         "\" --gff-name-tag ID -o \"" + tmp_links_output.string() + "\""
     ));
     EXPECT_NE(result.exit_code, 0);
@@ -671,7 +671,7 @@ TEST_F(CLIIndexE2ETest, IndexEmptyInputProducesDeserializableIndex) {
     { std::ofstream out(empty_bed); }  // zero bytes
 
     auto idx_result = run_command(cli(
-        "idx \"" + empty_bed.string() + "\" -o \"" + tmp_output.string() + "\""
+        "idx -k 3 \"" + empty_bed.string() + "\" -o \"" + tmp_output.string() + "\""
     ));
     ASSERT_EQ(idx_result.exit_code, 0) << idx_result.output;  // fail fast; don't isec a stale index
     ASSERT_TRUE(fs::exists(tmp_output));
@@ -697,7 +697,7 @@ TEST_F(CLIIndexE2ETest, IndexWithLinksSkipsUnnamedBedRecords) {
     { std::ofstream out(ok_links); out << "geneA\tgeneC\n"; }
 
     auto result = run_command(cli(
-        "idx \"" + mixed_bed.string() + "\" --links \"" + ok_links.string() +
+        "idx -k 3 \"" + mixed_bed.string() + "\" --links \"" + ok_links.string() +
         "\" -o \"" + tmp_links_output.string() + "\""
     ));
     EXPECT_EQ(result.exit_code, 0) << result.output;
@@ -723,9 +723,55 @@ TEST_F(CLIIndexE2ETest, IndexWithLinksSkipsUnnamedBedRecords) {
     fs::path bad_links = tmp_dir / "genogrove_idx_mixed_bad.tsv";
     { std::ofstream out(bad_links); out << "geneA\tgeneB\n"; }
     auto bad = run_command(cli(
-        "idx \"" + mixed_bed.string() + "\" --links \"" + bad_links.string() +
+        "idx -k 3 \"" + mixed_bed.string() + "\" --links \"" + bad_links.string() +
         "\" -o \"" + tmp_links_output.string() + "\""
     ));
     EXPECT_NE(bad.exit_code, 0);
     EXPECT_NE(bad.output.find("'geneB' which is not present"), std::string::npos) << bad.output;
+}
+
+// ==========================================
+// The default order gives the same rows as order 3
+// ==========================================
+
+TEST_F(CLIIndexE2ETest, DefaultOrderGivesTheRowsOfOrderThree) {
+    // 200 intervals on one chromosome: more than one node also at the default order.
+    const fs::path target = tmp_dir / "many.bed";
+    std::string records;
+    for(int i = 0; i < 200; ++i) {
+        records += "chr1\t" + std::to_string(i * 10) + "\t" + std::to_string(i * 10 + 10) + "\n";
+    }
+    write_file(target, records);
+    // In one leaf, over a leaf boundary, all intervals, no hit.
+    const fs::path query = tmp_dir / "query.bed";
+    write_file(query, "chr1\t15\t45\nchr1\t600\t700\nchr1\t0\t2000\nchr1\t5000\t5010\n");
+
+    const fs::path default_index = tmp_dir / "default.gg";
+    const fs::path order3_index = tmp_dir / "order3.gg";
+    ASSERT_EQ(run_command(cli(
+        "idx \"" + target.string() + "\" -o \"" + default_index.string() + "\""
+    )).exit_code, 0);
+    ASSERT_EQ(run_command(cli(
+        "idx -k 3 \"" + target.string() + "\" -o \"" + order3_index.string() + "\""
+    )).exit_code, 0);
+
+    std::ifstream in(default_index, std::ios::binary);
+    ASSERT_TRUE(in.is_open());
+    ASSERT_EQ(gio::gg_header::read(in).payload_type, gio::gg_payload_type::BED);
+    EXPECT_EQ((ggs::grove<gdt::interval, gio::bed_entry, std::string>::deserialize(in).get_order()),
+              64);
+
+    const std::string isec = "isec -q \"" + query.string() + "\" ";
+    const auto expected = run_command(cli(isec + "-k 3 -t \"" + target.string() + "\""));
+    ASSERT_EQ(expected.exit_code, 0) << expected.output;
+    EXPECT_NE(expected.output.find("1990\t2000"), std::string::npos) << expected.output;
+
+    for(const std::string& source : {"-t \"" + target.string() + "\"",
+                                     "-i \"" + default_index.string() + "\"",
+                                     "-i \"" + default_index.string() + "\" --in-place",
+                                     "-i \"" + order3_index.string() + "\" --in-place"}) {
+        const auto result = run_command(cli(isec + source));
+        EXPECT_EQ(result.exit_code, 0) << source;
+        EXPECT_EQ(result.output, expected.output) << source;
+    }
 }
