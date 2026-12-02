@@ -176,7 +176,7 @@ TEST_F(CLIIntersectTest, ParseArgsNamed) {
     EXPECT_EQ(args["queryfile"].as<std::string>(), query_path.string());
     EXPECT_EQ(args["targetfile"].as<std::string>(), target_path.string());
     EXPECT_EQ(args["outputfile"].as<std::string>(), "stdout");
-    EXPECT_EQ(args["order"].as<int>(), 3);
+    EXPECT_EQ(args["order"].as<int>(), 64);
 }
 
 TEST_F(CLIIntersectTest, ParseArgsPositional) {
