@@ -1,1964 +1,8 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796185783774,
+  "lastUpdate": 1796188039393,
   "repoUrl": "https://github.com/genogrove/genogrove",
   "entries": {
     "C++ Benchmark": [
-      {
-        "commit": {
-          "author": {
-            "email": "richard.schaefer@zoho.com",
-            "name": "riasc",
-            "username": "riasc"
-          },
-          "committer": {
-            "email": "richard.schaefer@zoho.com",
-            "name": "riasc",
-            "username": "riasc"
-          },
-          "distinct": true,
-          "id": "1ea08ec2d7546f577780d6419f468323b6da41bb",
-          "message": "Add a benchmark for grove::owns() as a per-edge guard\n\nMeasures two owns() calls per edge on live keys (sampled on 1000 edges)\nand one call on a foreign key, at 1k/10k/100k keys and order 3/100.\nBaseline for #652.",
-          "timestamp": "2026-11-17T12:27:25-06:00",
-          "tree_id": "e93a76db85b360eb1dc79ead14498ec32baa89e0",
-          "url": "https://github.com/genogrove/genogrove/commit/1ea08ec2d7546f577780d6419f468323b6da41bb"
-        },
-        "date": 1794940684081,
-        "tool": "googlecpp",
-        "benches": [
-          {
-            "name": "BM_control_cpu",
-            "value": 94.3373735418862,
-            "unit": "us/iter",
-            "extra": "iterations: 3772\ncpu: 94.33526802757159 us\nthreads: 1"
-          },
-          {
-            "name": "BM_control_memory",
-            "value": 709.761970954396,
-            "unit": "us/iter",
-            "extra": "iterations: 482\ncpu: 709.6672282157679 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_unsorted/100/3",
-            "value": 8.960109509428117,
-            "unit": "us/iter",
-            "extra": "iterations: 39403\ncpu: 8.959878359515775 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_unsorted/100/5",
-            "value": 5.031968590274273,
-            "unit": "us/iter",
-            "extra": "iterations: 70042\ncpu: 5.03169265583507 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_unsorted/100/10",
-            "value": 2.9498308632859342,
-            "unit": "us/iter",
-            "extra": "iterations: 116462\ncpu: 2.949808796002128 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_unsorted/100/15",
-            "value": 2.6900807673389036,
-            "unit": "us/iter",
-            "extra": "iterations: 132145\ncpu: 2.689859336335083 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_unsorted/100/20",
-            "value": 2.2681538415449287,
-            "unit": "us/iter",
-            "extra": "iterations: 150213\ncpu: 2.268016383402232 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_unsorted/100/25",
-            "value": 2.332102845648027,
-            "unit": "us/iter",
-            "extra": "iterations: 149632\ncpu: 2.332002292290423 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_unsorted/100/30",
-            "value": 2.2281802990158126,
-            "unit": "us/iter",
-            "extra": "iterations: 157383\ncpu: 2.228111346206385 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_unsorted/100/50",
-            "value": 1.948068482185643,
-            "unit": "us/iter",
-            "extra": "iterations: 173651\ncpu: 1.947915439588599 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_unsorted/100/75",
-            "value": 1.8151835941760883,
-            "unit": "us/iter",
-            "extra": "iterations: 192517\ncpu: 1.8150909426180548 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_unsorted/100/100",
-            "value": 1.7922245358042872,
-            "unit": "us/iter",
-            "extra": "iterations: 193399\ncpu: 1.7921706989177772 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_unsorted/100/150",
-            "value": 1.6615427993112128,
-            "unit": "us/iter",
-            "extra": "iterations: 214910\ncpu: 1.661528407240245 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_unsorted/100/200",
-            "value": 1.6705250600724137,
-            "unit": "us/iter",
-            "extra": "iterations: 205586\ncpu: 1.6704638788633446 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_unsorted/500/3",
-            "value": 58.33631471412411,
-            "unit": "us/iter",
-            "extra": "iterations: 6069\ncpu: 58.33378793870505 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_unsorted/500/5",
-            "value": 29.211955242752314,
-            "unit": "us/iter",
-            "extra": "iterations: 11864\ncpu: 29.211739463924527 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_unsorted/500/10",
-            "value": 18.282236879211922,
-            "unit": "us/iter",
-            "extra": "iterations: 19149\ncpu: 18.28096955454593 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_unsorted/500/15",
-            "value": 16.323448854594314,
-            "unit": "us/iter",
-            "extra": "iterations: 20735\ncpu: 16.322900361707227 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_unsorted/500/20",
-            "value": 16.612547890155827,
-            "unit": "us/iter",
-            "extra": "iterations: 20902\ncpu: 16.612148550377963 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_unsorted/500/25",
-            "value": 15.37863217591596,
-            "unit": "us/iter",
-            "extra": "iterations: 23011\ncpu: 15.377606883664201 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_unsorted/500/30",
-            "value": 14.000095804506612,
-            "unit": "us/iter",
-            "extra": "iterations: 24717\ncpu: 13.999389205809683 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_unsorted/500/50",
-            "value": 12.713999596225335,
-            "unit": "us/iter",
-            "extra": "iterations: 27243\ncpu: 12.713164556032853 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_unsorted/500/75",
-            "value": 12.452755697549215,
-            "unit": "us/iter",
-            "extra": "iterations: 28170\ncpu: 12.452297763578235 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_unsorted/500/100",
-            "value": 12.27601342305724,
-            "unit": "us/iter",
-            "extra": "iterations: 28235\ncpu: 12.275078590402014 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_unsorted/500/150",
-            "value": 11.982139262153675,
-            "unit": "us/iter",
-            "extra": "iterations: 28651\ncpu: 11.981493001989447 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_unsorted/500/200",
-            "value": 11.961962289083353,
-            "unit": "us/iter",
-            "extra": "iterations: 29514\ncpu: 11.961649081791744 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_unsorted/1000/3",
-            "value": 146.51840855522485,
-            "unit": "us/iter",
-            "extra": "iterations: 2291\ncpu: 146.51129463116558 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_unsorted/1000/5",
-            "value": 67.94482812500632,
-            "unit": "us/iter",
-            "extra": "iterations: 5184\ncpu: 67.940423032407 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_unsorted/1000/10",
-            "value": 41.348731173486236,
-            "unit": "us/iter",
-            "extra": "iterations: 8087\ncpu: 41.346700630641706 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_unsorted/1000/15",
-            "value": 35.18040967709638,
-            "unit": "us/iter",
-            "extra": "iterations: 10003\ncpu: 35.17900639808011 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_unsorted/1000/20",
-            "value": 34.27413117754492,
-            "unit": "us/iter",
-            "extra": "iterations: 9834\ncpu: 34.273497762863315 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_unsorted/1000/25",
-            "value": 33.13524880848384,
-            "unit": "us/iter",
-            "extra": "iterations: 10281\ncpu: 33.13341639918245 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_unsorted/1000/30",
-            "value": 31.429335264826094,
-            "unit": "us/iter",
-            "extra": "iterations: 11045\ncpu: 31.42803386147592 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_unsorted/1000/50",
-            "value": 28.798192266288734,
-            "unit": "us/iter",
-            "extra": "iterations: 12077\ncpu: 28.79732640556393 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_unsorted/1000/75",
-            "value": 27.443074371620728,
-            "unit": "us/iter",
-            "extra": "iterations: 12572\ncpu: 27.44015868596903 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_unsorted/1000/100",
-            "value": 26.524773556944066,
-            "unit": "us/iter",
-            "extra": "iterations: 12820\ncpu: 26.522042199688254 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_unsorted/1000/150",
-            "value": 25.320058692420012,
-            "unit": "us/iter",
-            "extra": "iterations: 13460\ncpu: 25.318236998513974 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_unsorted/1000/200",
-            "value": 25.840360302762555,
-            "unit": "us/iter",
-            "extra": "iterations: 13608\ncpu: 25.83886699000581 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_unsorted/5000/3",
-            "value": 1548.0514484304758,
-            "unit": "us/iter",
-            "extra": "iterations: 223\ncpu: 1547.7941076233087 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_unsorted/5000/5",
-            "value": 850.6896290726761,
-            "unit": "us/iter",
-            "extra": "iterations: 399\ncpu: 850.6326616541353 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_unsorted/5000/10",
-            "value": 532.7976220840314,
-            "unit": "us/iter",
-            "extra": "iterations: 643\ncpu: 532.6508149300245 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_unsorted/5000/15",
-            "value": 449.06383552628137,
-            "unit": "us/iter",
-            "extra": "iterations: 760\ncpu: 449.0189500000054 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_unsorted/5000/20",
-            "value": 400.8317729468697,
-            "unit": "us/iter",
-            "extra": "iterations: 828\ncpu: 400.797698067638 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_unsorted/5000/25",
-            "value": 388.3005997732661,
-            "unit": "us/iter",
-            "extra": "iterations: 882\ncpu: 388.25712585033534 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_unsorted/5000/30",
-            "value": 385.83754849885077,
-            "unit": "us/iter",
-            "extra": "iterations: 866\ncpu: 385.8124076212483 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_unsorted/5000/50",
-            "value": 373.3301380065351,
-            "unit": "us/iter",
-            "extra": "iterations: 913\ncpu: 373.3199079956152 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_unsorted/5000/75",
-            "value": 356.15423585913175,
-            "unit": "us/iter",
-            "extra": "iterations: 937\ncpu: 356.1520064034158 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_unsorted/5000/100",
-            "value": 351.2607058211852,
-            "unit": "us/iter",
-            "extra": "iterations: 962\ncpu: 351.2261850311851 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_unsorted/5000/150",
-            "value": 344.00662150981617,
-            "unit": "us/iter",
-            "extra": "iterations: 967\ncpu: 343.99636504653137 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_unsorted/5000/200",
-            "value": 344.5667810590345,
-            "unit": "us/iter",
-            "extra": "iterations: 982\ncpu: 344.55243686354385 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_sorted/100/3",
-            "value": 8.90629093891989,
-            "unit": "us/iter",
-            "extra": "iterations: 39620\ncpu: 8.90587493690054 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_sorted/100/5",
-            "value": 4.294655182499354,
-            "unit": "us/iter",
-            "extra": "iterations: 82055\ncpu: 4.294620620315625 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_sorted/100/10",
-            "value": 2.881340364192167,
-            "unit": "us/iter",
-            "extra": "iterations: 121749\ncpu: 2.8811556070275492 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_sorted/100/15",
-            "value": 2.5097698431616715,
-            "unit": "us/iter",
-            "extra": "iterations: 138423\ncpu: 2.5096673963142404 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_sorted/100/20",
-            "value": 2.380307784815722,
-            "unit": "us/iter",
-            "extra": "iterations: 146349\ncpu: 2.380195751252169 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_sorted/100/25",
-            "value": 2.349256752747861,
-            "unit": "us/iter",
-            "extra": "iterations: 148310\ncpu: 2.3491418582698183 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_sorted/100/30",
-            "value": 2.211776877207959,
-            "unit": "us/iter",
-            "extra": "iterations: 159652\ncpu: 2.2116862112595186 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_sorted/100/50",
-            "value": 2.2210165262413,
-            "unit": "us/iter",
-            "extra": "iterations: 157023\ncpu: 2.2209349649414247 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_sorted/100/75",
-            "value": 2.181026000114456,
-            "unit": "us/iter",
-            "extra": "iterations: 157307\ncpu: 2.180795806925289 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_sorted/100/100",
-            "value": 2.2936651915095174,
-            "unit": "us/iter",
-            "extra": "iterations: 153204\ncpu: 2.293616863789512 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_sorted/100/150",
-            "value": 2.0967586678020917,
-            "unit": "us/iter",
-            "extra": "iterations: 163219\ncpu: 2.096741586457462 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_sorted/100/200",
-            "value": 2.1193208133666874,
-            "unit": "us/iter",
-            "extra": "iterations: 166321\ncpu: 2.1191707902189107 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_sorted/500/3",
-            "value": 49.42585630841251,
-            "unit": "us/iter",
-            "extra": "iterations: 5136\ncpu: 49.42288707165159 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_sorted/500/5",
-            "value": 23.908106990796924,
-            "unit": "us/iter",
-            "extra": "iterations: 14562\ncpu: 23.906110561735694 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_sorted/500/10",
-            "value": 14.906637573900381,
-            "unit": "us/iter",
-            "extra": "iterations: 22835\ncpu: 14.906090168601013 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_sorted/500/15",
-            "value": 13.07081384453949,
-            "unit": "us/iter",
-            "extra": "iterations: 26682\ncpu: 13.070026872048803 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_sorted/500/20",
-            "value": 12.66608001172414,
-            "unit": "us/iter",
-            "extra": "iterations: 27296\ncpu: 12.665234356681989 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_sorted/500/25",
-            "value": 11.83953802399216,
-            "unit": "us/iter",
-            "extra": "iterations: 29008\ncpu: 11.83844480832867 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_sorted/500/30",
-            "value": 11.71940482635658,
-            "unit": "us/iter",
-            "extra": "iterations: 30292\ncpu: 11.718553314406382 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_sorted/500/50",
-            "value": 11.111764267745157,
-            "unit": "us/iter",
-            "extra": "iterations: 30611\ncpu: 11.111222142367074 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_sorted/500/75",
-            "value": 11.163168804730569,
-            "unit": "us/iter",
-            "extra": "iterations: 30947\ncpu: 11.162948686464011 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_sorted/500/100",
-            "value": 11.209924456574644,
-            "unit": "us/iter",
-            "extra": "iterations: 30777\ncpu: 11.20956467491964 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_sorted/500/150",
-            "value": 11.365622915370869,
-            "unit": "us/iter",
-            "extra": "iterations: 30521\ncpu: 11.36518616690162 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_sorted/500/200",
-            "value": 11.340816362371152,
-            "unit": "us/iter",
-            "extra": "iterations: 30179\ncpu: 11.339690314456751 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_sorted/1000/3",
-            "value": 111.40862147778091,
-            "unit": "us/iter",
-            "extra": "iterations: 3194\ncpu: 111.40381277395157 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_sorted/1000/5",
-            "value": 51.133781682945454,
-            "unit": "us/iter",
-            "extra": "iterations: 6857\ncpu: 51.13190258130316 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_sorted/1000/10",
-            "value": 30.267785872358942,
-            "unit": "us/iter",
-            "extra": "iterations: 11297\ncpu: 30.26623183146034 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_sorted/1000/15",
-            "value": 26.339630738073282,
-            "unit": "us/iter",
-            "extra": "iterations: 13332\ncpu: 26.3371642664259 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_sorted/1000/20",
-            "value": 24.926314963556248,
-            "unit": "us/iter",
-            "extra": "iterations: 13446\ncpu: 24.925690316822585 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_sorted/1000/25",
-            "value": 23.597643264678663,
-            "unit": "us/iter",
-            "extra": "iterations: 14372\ncpu: 23.596543626496253 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_sorted/1000/30",
-            "value": 22.344910430837864,
-            "unit": "us/iter",
-            "extra": "iterations: 14994\ncpu: 22.34365939709225 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_sorted/1000/50",
-            "value": 22.070786380014642,
-            "unit": "us/iter",
-            "extra": "iterations: 16094\ncpu: 22.068009941592884 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_sorted/1000/75",
-            "value": 21.996671912990653,
-            "unit": "us/iter",
-            "extra": "iterations: 15630\ncpu: 21.995808637235427 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_sorted/1000/100",
-            "value": 22.240641434015636,
-            "unit": "us/iter",
-            "extra": "iterations: 16011\ncpu: 22.24001105489949 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_sorted/1000/150",
-            "value": 23.19202230758556,
-            "unit": "us/iter",
-            "extra": "iterations: 14838\ncpu: 23.19153996495569 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_sorted/1000/200",
-            "value": 24.40449514429462,
-            "unit": "us/iter",
-            "extra": "iterations: 14519\ncpu: 24.403130449755583 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_sorted/5000/3",
-            "value": 638.8807757352687,
-            "unit": "us/iter",
-            "extra": "iterations: 544\ncpu: 638.8090330882299 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_sorted/5000/5",
-            "value": 302.6748140350739,
-            "unit": "us/iter",
-            "extra": "iterations: 1140\ncpu: 302.66691052631495 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_sorted/5000/10",
-            "value": 189.1706576527782,
-            "unit": "us/iter",
-            "extra": "iterations: 1849\ncpu: 189.16191292590347 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_sorted/5000/15",
-            "value": 155.26802485576013,
-            "unit": "us/iter",
-            "extra": "iterations: 2253\ncpu: 155.26409232135157 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_sorted/5000/20",
-            "value": 147.3756780302897,
-            "unit": "us/iter",
-            "extra": "iterations: 2376\ncpu: 147.36927904039953 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_sorted/5000/25",
-            "value": 136.83377804107556,
-            "unit": "us/iter",
-            "extra": "iterations: 2532\ncpu: 136.83001816745545 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_sorted/5000/30",
-            "value": 129.86680378071296,
-            "unit": "us/iter",
-            "extra": "iterations: 2645\ncpu: 129.85975425330778 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_sorted/5000/50",
-            "value": 119.58745659843666,
-            "unit": "us/iter",
-            "extra": "iterations: 2834\ncpu: 119.58398835567789 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_sorted/5000/75",
-            "value": 115.14614512397812,
-            "unit": "us/iter",
-            "extra": "iterations: 3025\ncpu: 115.13920429752127 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_sorted/5000/100",
-            "value": 113.02594589177953,
-            "unit": "us/iter",
-            "extra": "iterations: 2994\ncpu: 113.02150167000279 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_sorted/5000/150",
-            "value": 115.90369625704025,
-            "unit": "us/iter",
-            "extra": "iterations: 3019\ncpu: 115.89781682676133 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_sorted/5000/200",
-            "value": 118.82448587953753,
-            "unit": "us/iter",
-            "extra": "iterations: 2939\ncpu: 118.8203572643761 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_sorted/100/3",
-            "value": 3.4351679748669275,
-            "unit": "us/iter",
-            "extra": "iterations: 100902\ncpu: 3.4350092366851133 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_sorted/100/5",
-            "value": 1.8198451156212638,
-            "unit": "us/iter",
-            "extra": "iterations: 192266\ncpu: 1.8197390802326106 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_sorted/100/10",
-            "value": 1.2378753453932307,
-            "unit": "us/iter",
-            "extra": "iterations: 277944\ncpu: 1.237849440894589 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_sorted/100/15",
-            "value": 1.028223530634283,
-            "unit": "us/iter",
-            "extra": "iterations: 336795\ncpu: 1.028183604269663 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_sorted/100/20",
-            "value": 0.9631388648884316,
-            "unit": "us/iter",
-            "extra": "iterations: 363418\ncpu: 0.9630920950530982 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_sorted/100/25",
-            "value": 0.9241388013219846,
-            "unit": "us/iter",
-            "extra": "iterations: 366704\ncpu: 0.9241079317378779 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_sorted/100/30",
-            "value": 0.8433501725691931,
-            "unit": "us/iter",
-            "extra": "iterations: 403027\ncpu: 0.8433163832696186 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_sorted/100/50",
-            "value": 0.8408080282135865,
-            "unit": "us/iter",
-            "extra": "iterations: 414837\ncpu: 0.8407699626600358 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_sorted/100/75",
-            "value": 0.8000031512336405,
-            "unit": "us/iter",
-            "extra": "iterations: 429673\ncpu: 0.7999602977147535 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_sorted/100/100",
-            "value": 0.8036295792552758,
-            "unit": "us/iter",
-            "extra": "iterations: 427908\ncpu: 0.8035979416135953 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_sorted/100/150",
-            "value": 0.751069178617706,
-            "unit": "us/iter",
-            "extra": "iterations: 466835\ncpu: 0.7510294600876208 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_sorted/100/200",
-            "value": 0.7398106665435611,
-            "unit": "us/iter",
-            "extra": "iterations: 476218\ncpu: 0.7397942517922512 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_sorted/500/3",
-            "value": 32.20967255082884,
-            "unit": "us/iter",
-            "extra": "iterations: 10820\ncpu: 32.20859537892679 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_sorted/500/5",
-            "value": 14.476669461857469,
-            "unit": "us/iter",
-            "extra": "iterations: 24566\ncpu: 14.475438370104735 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_sorted/500/10",
-            "value": 7.594256564370979,
-            "unit": "us/iter",
-            "extra": "iterations: 45587\ncpu: 7.593875885669483 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_sorted/500/15",
-            "value": 5.921737283950681,
-            "unit": "us/iter",
-            "extra": "iterations: 58725\ncpu: 5.921322775649463 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_sorted/500/20",
-            "value": 5.168613242583864,
-            "unit": "us/iter",
-            "extra": "iterations: 67585\ncpu: 5.168355167566785 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_sorted/500/25",
-            "value": 4.522710055649047,
-            "unit": "us/iter",
-            "extra": "iterations: 77270\ncpu: 4.522321444286324 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_sorted/500/30",
-            "value": 4.2089761587637,
-            "unit": "us/iter",
-            "extra": "iterations: 60064\ncpu: 4.208815796483446 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_sorted/500/50",
-            "value": 3.7441838069247217,
-            "unit": "us/iter",
-            "extra": "iterations: 93435\ncpu: 3.743910665168444 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_sorted/500/75",
-            "value": 3.5740765444426055,
-            "unit": "us/iter",
-            "extra": "iterations: 98126\ncpu: 3.573912816175152 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_sorted/500/100",
-            "value": 3.310621293736191,
-            "unit": "us/iter",
-            "extra": "iterations: 104519\ncpu: 3.310509534151638 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_sorted/500/150",
-            "value": 3.4053196069025367,
-            "unit": "us/iter",
-            "extra": "iterations: 102163\ncpu: 3.4052383543942084 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_sorted/500/200",
-            "value": 3.3093411051058075,
-            "unit": "us/iter",
-            "extra": "iterations: 104352\ncpu: 3.309236277215394 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_sorted/1000/3",
-            "value": 57.99649388832983,
-            "unit": "us/iter",
-            "extra": "iterations: 6054\ncpu: 57.99447836141595 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_sorted/1000/5",
-            "value": 28.443527379232076,
-            "unit": "us/iter",
-            "extra": "iterations: 11779\ncpu: 28.442180830293147 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_sorted/1000/10",
-            "value": 14.924548768978626,
-            "unit": "us/iter",
-            "extra": "iterations: 23314\ncpu: 14.923348931972575 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_sorted/1000/15",
-            "value": 11.294548003959514,
-            "unit": "us/iter",
-            "extra": "iterations: 30310\ncpu: 11.293823292643403 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_sorted/1000/20",
-            "value": 9.890684362198106,
-            "unit": "us/iter",
-            "extra": "iterations: 35395\ncpu: 9.890328746997803 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_sorted/1000/25",
-            "value": 9.229610900871336,
-            "unit": "us/iter",
-            "extra": "iterations: 38052\ncpu: 9.229282586986201 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_sorted/1000/30",
-            "value": 8.78079115651388,
-            "unit": "us/iter",
-            "extra": "iterations: 39939\ncpu: 8.780153859635982 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_sorted/1000/50",
-            "value": 7.458422811534289,
-            "unit": "us/iter",
-            "extra": "iterations: 46231\ncpu: 7.457816227206824 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_sorted/1000/75",
-            "value": 7.174383102231895,
-            "unit": "us/iter",
-            "extra": "iterations: 48752\ncpu: 7.173962996389938 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_sorted/1000/100",
-            "value": 6.865424859135969,
-            "unit": "us/iter",
-            "extra": "iterations: 50758\ncpu: 6.865046514835337 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_sorted/1000/150",
-            "value": 6.722690663016623,
-            "unit": "us/iter",
-            "extra": "iterations: 51869\ncpu: 6.722416125238511 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_sorted/1000/200",
-            "value": 6.653153729941748,
-            "unit": "us/iter",
-            "extra": "iterations: 43687\ncpu: 6.652578707624055 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_sorted/5000/3",
-            "value": 271.67500627451864,
-            "unit": "us/iter",
-            "extra": "iterations: 1275\ncpu: 271.66764705881695 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_sorted/5000/5",
-            "value": 137.23975655281234,
-            "unit": "us/iter",
-            "extra": "iterations: 2518\ncpu: 137.22720413026167 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_sorted/5000/10",
-            "value": 74.00954531946405,
-            "unit": "us/iter",
-            "extra": "iterations: 4711\ncpu: 74.00734854595976 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_sorted/5000/15",
-            "value": 56.78352152184618,
-            "unit": "us/iter",
-            "extra": "iterations: 6203\ncpu: 56.78003611155882 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_sorted/5000/20",
-            "value": 47.933730450653016,
-            "unit": "us/iter",
-            "extra": "iterations: 7123\ncpu: 47.9275784079716 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_sorted/5000/25",
-            "value": 44.57986165856566,
-            "unit": "us/iter",
-            "extra": "iterations: 7814\ncpu: 44.57953864858049 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_sorted/5000/30",
-            "value": 42.90502182611827,
-            "unit": "us/iter",
-            "extra": "iterations: 8247\ncpu: 42.90291499939355 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_sorted/5000/50",
-            "value": 38.423309692931674,
-            "unit": "us/iter",
-            "extra": "iterations: 9151\ncpu: 38.419127964158 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_sorted/5000/75",
-            "value": 35.51579726837144,
-            "unit": "us/iter",
-            "extra": "iterations: 9811\ncpu: 35.51334930180173 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_sorted/5000/100",
-            "value": 34.119502552526136,
-            "unit": "us/iter",
-            "extra": "iterations: 10186\ncpu: 34.11738415472226 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_sorted/5000/150",
-            "value": 33.97181573275505,
-            "unit": "us/iter",
-            "extra": "iterations: 10208\ncpu: 33.96756220611233 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_sorted/5000/200",
-            "value": 32.806303010161,
-            "unit": "us/iter",
-            "extra": "iterations: 10531\ncpu: 32.805446301396366 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_unsorted/100/3",
-            "value": 6.72224885496261,
-            "unit": "us/iter",
-            "extra": "iterations: 51090\ncpu: 6.722088843217976 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_unsorted/100/5",
-            "value": 3.093608020779216,
-            "unit": "us/iter",
-            "extra": "iterations: 112034\ncpu: 3.0934388578467447 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_unsorted/100/10",
-            "value": 1.963460277498463,
-            "unit": "us/iter",
-            "extra": "iterations: 177947\ncpu: 1.9633674802047758 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_unsorted/100/15",
-            "value": 1.6194228157175263,
-            "unit": "us/iter",
-            "extra": "iterations: 213949\ncpu: 1.6193097373673369 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_unsorted/100/20",
-            "value": 1.3988198516692094,
-            "unit": "us/iter",
-            "extra": "iterations: 251465\ncpu: 1.3987749547650543 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_unsorted/100/25",
-            "value": 1.436281381279809,
-            "unit": "us/iter",
-            "extra": "iterations: 242326\ncpu: 1.436215057401965 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_unsorted/100/30",
-            "value": 1.369082435344769,
-            "unit": "us/iter",
-            "extra": "iterations: 254272\ncpu: 1.3690480155109486 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_unsorted/100/50",
-            "value": 1.2523679064134408,
-            "unit": "us/iter",
-            "extra": "iterations: 276535\ncpu: 1.252309609995106 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_unsorted/100/75",
-            "value": 1.218753186578961,
-            "unit": "us/iter",
-            "extra": "iterations: 281650\ncpu: 1.2186256808095355 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_unsorted/100/100",
-            "value": 1.2454235036543995,
-            "unit": "us/iter",
-            "extra": "iterations: 283641\ncpu: 1.2453569723700035 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_unsorted/100/150",
-            "value": 1.1958329935765764,
-            "unit": "us/iter",
-            "extra": "iterations: 292366\ncpu: 1.195785549619271 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_unsorted/100/200",
-            "value": 1.1849558214855864,
-            "unit": "us/iter",
-            "extra": "iterations: 295483\ncpu: 1.1848607263361273 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_unsorted/500/3",
-            "value": 34.329988151198464,
-            "unit": "us/iter",
-            "extra": "iterations: 10212\ncpu: 34.32752908342919 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_unsorted/500/5",
-            "value": 16.035789668935045,
-            "unit": "us/iter",
-            "extra": "iterations: 21295\ncpu: 16.034379337872675 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_unsorted/500/10",
-            "value": 9.810634350756292,
-            "unit": "us/iter",
-            "extra": "iterations: 35318\ncpu: 9.810540460954934 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_unsorted/500/15",
-            "value": 8.09001981823071,
-            "unit": "us/iter",
-            "extra": "iterations: 40821\ncpu: 8.08933688542658 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_unsorted/500/20",
-            "value": 7.363195089791229,
-            "unit": "us/iter",
-            "extra": "iterations: 47778\ncpu: 7.362851354179991 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_unsorted/500/25",
-            "value": 6.977523271081044,
-            "unit": "us/iter",
-            "extra": "iterations: 51029\ncpu: 6.977342099590302 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_unsorted/500/30",
-            "value": 6.689155501940934,
-            "unit": "us/iter",
-            "extra": "iterations: 53054\ncpu: 6.688827326874255 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_unsorted/500/50",
-            "value": 6.221234360679355,
-            "unit": "us/iter",
-            "extra": "iterations: 55645\ncpu: 6.221065953814328 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_unsorted/500/75",
-            "value": 6.236886440918172,
-            "unit": "us/iter",
-            "extra": "iterations: 56464\ncpu: 6.236819194531004 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_unsorted/500/100",
-            "value": 5.835505345917144,
-            "unit": "us/iter",
-            "extra": "iterations: 59017\ncpu: 5.835202009590389 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_unsorted/500/150",
-            "value": 5.896781567366515,
-            "unit": "us/iter",
-            "extra": "iterations: 59080\ncpu: 5.8966569058902785 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_unsorted/500/200",
-            "value": 5.8531088625873595,
-            "unit": "us/iter",
-            "extra": "iterations: 56778\ncpu: 5.852772764098795 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_unsorted/1000/3",
-            "value": 63.24556613170984,
-            "unit": "us/iter",
-            "extra": "iterations: 5421\ncpu: 63.241559675338564 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_unsorted/1000/5",
-            "value": 34.1594674255514,
-            "unit": "us/iter",
-            "extra": "iterations: 9839\ncpu: 34.157398922654046 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_unsorted/1000/10",
-            "value": 20.23549607752848,
-            "unit": "us/iter",
-            "extra": "iterations: 17336\ncpu: 20.234847946469735 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_unsorted/1000/15",
-            "value": 16.53736919482243,
-            "unit": "us/iter",
-            "extra": "iterations: 20542\ncpu: 16.537248417875077 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_unsorted/1000/20",
-            "value": 14.714402354336071,
-            "unit": "us/iter",
-            "extra": "iterations: 23616\ncpu: 14.713801109416517 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_unsorted/1000/25",
-            "value": 14.269894816304088,
-            "unit": "us/iter",
-            "extra": "iterations: 23844\ncpu: 14.269213387015727 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_unsorted/1000/30",
-            "value": 13.8559145560941,
-            "unit": "us/iter",
-            "extra": "iterations: 25467\ncpu: 13.854681862802499 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_unsorted/1000/50",
-            "value": 12.560417795600232,
-            "unit": "us/iter",
-            "extra": "iterations: 27681\ncpu: 12.559903580072632 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_unsorted/1000/75",
-            "value": 12.225236743712852,
-            "unit": "us/iter",
-            "extra": "iterations: 29420\ncpu: 12.224398436437754 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_unsorted/1000/100",
-            "value": 11.874826935457845,
-            "unit": "us/iter",
-            "extra": "iterations: 29515\ncpu: 11.874155480263697 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_unsorted/1000/150",
-            "value": 11.405049843290852,
-            "unit": "us/iter",
-            "extra": "iterations: 29673\ncpu: 11.404770902840683 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_unsorted/1000/200",
-            "value": 11.458645651681667,
-            "unit": "us/iter",
-            "extra": "iterations: 30851\ncpu: 11.458224044601337 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_unsorted/5000/3",
-            "value": 421.8280208588642,
-            "unit": "us/iter",
-            "extra": "iterations: 815\ncpu: 421.8253999999958 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_unsorted/5000/5",
-            "value": 277.0250228012964,
-            "unit": "us/iter",
-            "extra": "iterations: 1228\ncpu: 276.9965700325849 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_unsorted/5000/10",
-            "value": 200.48029780755323,
-            "unit": "us/iter",
-            "extra": "iterations: 1642\ncpu: 200.47890864798714 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_unsorted/5000/15",
-            "value": 177.50626422975486,
-            "unit": "us/iter",
-            "extra": "iterations: 1915\ncpu: 177.4791284595287 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_unsorted/5000/20",
-            "value": 168.94761381323343,
-            "unit": "us/iter",
-            "extra": "iterations: 2056\ncpu: 168.93784678988595 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_unsorted/5000/25",
-            "value": 168.82274719674663,
-            "unit": "us/iter",
-            "extra": "iterations: 1962\ncpu: 168.81284709480195 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_unsorted/5000/30",
-            "value": 159.27291950169254,
-            "unit": "us/iter",
-            "extra": "iterations: 2087\ncpu: 159.26756875898764 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_unsorted/5000/50",
-            "value": 161.0912589732104,
-            "unit": "us/iter",
-            "extra": "iterations: 2201\ncpu: 161.08022217174076 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_unsorted/5000/75",
-            "value": 149.02246230073817,
-            "unit": "us/iter",
-            "extra": "iterations: 2321\ncpu: 148.99837139163927 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_unsorted/5000/100",
-            "value": 142.71556614626735,
-            "unit": "us/iter",
-            "extra": "iterations: 2434\ncpu: 142.70960558750775 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_unsorted/5000/150",
-            "value": 144.60759348267428,
-            "unit": "us/iter",
-            "extra": "iterations: 2455\ncpu: 144.60642077393106 us\nthreads: 1"
-          },
-          {
-            "name": "BM_grove_creation_bulk_unsorted/5000/200",
-            "value": 143.92279907911058,
-            "unit": "us/iter",
-            "extra": "iterations: 2389\ncpu: 143.9139778149762 us\nthreads: 1"
-          },
-          {
-            "name": "BM_owns_chain/1000/3",
-            "value": 1.4418301111113072,
-            "unit": "ms/iter",
-            "extra": "iterations: 234\ncpu: 1.4417832136752038 ms\nthreads: 1"
-          },
-          {
-            "name": "BM_owns_chain/10000/3",
-            "value": 24.044610700002522,
-            "unit": "ms/iter",
-            "extra": "iterations: 10\ncpu: 24.041725000000724 ms\nthreads: 1"
-          },
-          {
-            "name": "BM_owns_chain/100000/3",
-            "value": 414.5142429999851,
-            "unit": "ms/iter",
-            "extra": "iterations: 1\ncpu: 414.48725300000433 ms\nthreads: 1"
-          },
-          {
-            "name": "BM_owns_chain/1000/100",
-            "value": 0.270562223844254,
-            "unit": "ms/iter",
-            "extra": "iterations: 1233\ncpu: 0.2705519675588045 ms\nthreads: 1"
-          },
-          {
-            "name": "BM_owns_chain/10000/100",
-            "value": 2.6299168000001862,
-            "unit": "ms/iter",
-            "extra": "iterations: 130\ncpu: 2.6297280230769853 ms\nthreads: 1"
-          },
-          {
-            "name": "BM_owns_chain/100000/100",
-            "value": 30.570958909090056,
-            "unit": "ms/iter",
-            "extra": "iterations: 11\ncpu: 30.568264727272457 ms\nthreads: 1"
-          },
-          {
-            "name": "BM_owns_foreign/1000/3",
-            "value": 1.787242172674064,
-            "unit": "us/iter",
-            "extra": "iterations: 195501\ncpu: 1.7872041012577613 us\nthreads: 1"
-          },
-          {
-            "name": "BM_owns_foreign/10000/3",
-            "value": 34.66168987023851,
-            "unit": "us/iter",
-            "extra": "iterations: 9941\ncpu: 34.65901720149014 us\nthreads: 1"
-          },
-          {
-            "name": "BM_owns_foreign/100000/3",
-            "value": 457.4127671957744,
-            "unit": "us/iter",
-            "extra": "iterations: 756\ncpu: 457.3886243386453 us\nthreads: 1"
-          },
-          {
-            "name": "BM_owns_foreign/1000/100",
-            "value": 0.241992950250966,
-            "unit": "us/iter",
-            "extra": "iterations: 1434661\ncpu: 0.24198780408751958 us\nthreads: 1"
-          },
-          {
-            "name": "BM_owns_foreign/10000/100",
-            "value": 2.5941375342678152,
-            "unit": "us/iter",
-            "extra": "iterations: 129495\ncpu: 2.593935364299706 us\nthreads: 1"
-          },
-          {
-            "name": "BM_owns_foreign/100000/100",
-            "value": 33.50592410534699,
-            "unit": "us/iter",
-            "extra": "iterations: 9948\ncpu: 33.504423502212234 us\nthreads: 1"
-          },
-          {
-            "name": "BM_serialization_size/100/3",
-            "value": 185.47464467533186,
-            "unit": "us/iter",
-            "extra": "iterations: 1925\ncpu: 185.46586181818762 us\nthreads: 1"
-          },
-          {
-            "name": "BM_serialization_size/100/5",
-            "value": 93.03830927835592,
-            "unit": "us/iter",
-            "extra": "iterations: 3589\ncpu: 93.03098885483875 us\nthreads: 1"
-          },
-          {
-            "name": "BM_serialization_size/100/10",
-            "value": 73.26517496806801,
-            "unit": "us/iter",
-            "extra": "iterations: 4698\ncpu: 73.2610121328186 us\nthreads: 1"
-          },
-          {
-            "name": "BM_serialization_size/100/15",
-            "value": 77.18322694093736,
-            "unit": "us/iter",
-            "extra": "iterations: 4521\ncpu: 77.17686087149052 us\nthreads: 1"
-          },
-          {
-            "name": "BM_serialization_size/100/20",
-            "value": 77.4523286395637,
-            "unit": "us/iter",
-            "extra": "iterations: 4403\ncpu: 77.44855371338016 us\nthreads: 1"
-          },
-          {
-            "name": "BM_serialization_size/100/25",
-            "value": 80.51802942561702,
-            "unit": "us/iter",
-            "extra": "iterations: 4248\ncpu: 80.51325423729192 us\nthreads: 1"
-          },
-          {
-            "name": "BM_serialization_size/100/30",
-            "value": 79.2357092605929,
-            "unit": "us/iter",
-            "extra": "iterations: 4179\ncpu: 79.22962455132874 us\nthreads: 1"
-          },
-          {
-            "name": "BM_serialization_size/100/50",
-            "value": 84.50166261545925,
-            "unit": "us/iter",
-            "extra": "iterations: 4114\ncpu: 84.49444603791876 us\nthreads: 1"
-          },
-          {
-            "name": "BM_serialization_size/100/75",
-            "value": 87.43176734797909,
-            "unit": "us/iter",
-            "extra": "iterations: 3963\ncpu: 87.42793843047853 us\nthreads: 1"
-          },
-          {
-            "name": "BM_serialization_size/100/100",
-            "value": 90.20790549737461,
-            "unit": "us/iter",
-            "extra": "iterations: 3820\ncpu: 90.20278376963275 us\nthreads: 1"
-          },
-          {
-            "name": "BM_serialization_size/100/150",
-            "value": 85.51196826605286,
-            "unit": "us/iter",
-            "extra": "iterations: 3939\ncpu: 85.51009570957027 us\nthreads: 1"
-          },
-          {
-            "name": "BM_serialization_size/100/200",
-            "value": 86.01646883541966,
-            "unit": "us/iter",
-            "extra": "iterations: 3658\ncpu: 86.01190924002063 us\nthreads: 1"
-          },
-          {
-            "name": "BM_serialization_size/500/3",
-            "value": 1010.7688978977607,
-            "unit": "us/iter",
-            "extra": "iterations: 333\ncpu: 1010.7072132131678 us\nthreads: 1"
-          },
-          {
-            "name": "BM_serialization_size/500/5",
-            "value": 479.04415972218493,
-            "unit": "us/iter",
-            "extra": "iterations: 720\ncpu: 479.0215444444357 us\nthreads: 1"
-          },
-          {
-            "name": "BM_serialization_size/500/10",
-            "value": 330.6516646825384,
-            "unit": "us/iter",
-            "extra": "iterations: 1008\ncpu: 330.61970039684394 us\nthreads: 1"
-          },
-          {
-            "name": "BM_serialization_size/500/15",
-            "value": 335.1992037962007,
-            "unit": "us/iter",
-            "extra": "iterations: 1001\ncpu: 335.18414685314724 us\nthreads: 1"
-          },
-          {
-            "name": "BM_serialization_size/500/20",
-            "value": 347.8734964175881,
-            "unit": "us/iter",
-            "extra": "iterations: 977\ncpu: 347.8539344933116 us\nthreads: 1"
-          },
-          {
-            "name": "BM_serialization_size/500/25",
-            "value": 348.9962040201011,
-            "unit": "us/iter",
-            "extra": "iterations: 995\ncpu: 348.98182311558486 us\nthreads: 1"
-          },
-          {
-            "name": "BM_serialization_size/500/30",
-            "value": 369.2986116207614,
-            "unit": "us/iter",
-            "extra": "iterations: 981\ncpu: 369.2817971457824 us\nthreads: 1"
-          },
-          {
-            "name": "BM_serialization_size/500/50",
-            "value": 365.93136212628576,
-            "unit": "us/iter",
-            "extra": "iterations: 903\ncpu: 365.9285027685493 us\nthreads: 1"
-          },
-          {
-            "name": "BM_serialization_size/500/75",
-            "value": 366.4414162162265,
-            "unit": "us/iter",
-            "extra": "iterations: 925\ncpu: 366.437951351317 us\nthreads: 1"
-          },
-          {
-            "name": "BM_serialization_size/500/100",
-            "value": 382.8424859611585,
-            "unit": "us/iter",
-            "extra": "iterations: 926\ncpu: 382.8273984881088 us\nthreads: 1"
-          },
-          {
-            "name": "BM_serialization_size/500/150",
-            "value": 376.6062896781354,
-            "unit": "us/iter",
-            "extra": "iterations: 901\ncpu: 376.58825416199306 us\nthreads: 1"
-          },
-          {
-            "name": "BM_serialization_size/500/200",
-            "value": 379.1137841648361,
-            "unit": "us/iter",
-            "extra": "iterations: 922\ncpu: 379.1044251626902 us\nthreads: 1"
-          },
-          {
-            "name": "BM_serialization_size/1000/3",
-            "value": 2086.038709090975,
-            "unit": "us/iter",
-            "extra": "iterations: 165\ncpu: 2085.9720848482707 us\nthreads: 1"
-          },
-          {
-            "name": "BM_serialization_size/1000/5",
-            "value": 1037.9485263160789,
-            "unit": "us/iter",
-            "extra": "iterations: 323\ncpu: 1037.860866873119 us\nthreads: 1"
-          },
-          {
-            "name": "BM_serialization_size/1000/10",
-            "value": 723.7347782516184,
-            "unit": "us/iter",
-            "extra": "iterations: 469\ncpu: 723.6780916844757 us\nthreads: 1"
-          },
-          {
-            "name": "BM_serialization_size/1000/15",
-            "value": 733.7900364807987,
-            "unit": "us/iter",
-            "extra": "iterations: 466\ncpu: 733.7126437768984 us\nthreads: 1"
-          },
-          {
-            "name": "BM_serialization_size/1000/20",
-            "value": 756.9332500000056,
-            "unit": "us/iter",
-            "extra": "iterations: 440\ncpu: 756.9260818182887 us\nthreads: 1"
-          },
-          {
-            "name": "BM_serialization_size/1000/25",
-            "value": 755.5771677282399,
-            "unit": "us/iter",
-            "extra": "iterations: 471\ncpu: 755.5581613587492 us\nthreads: 1"
-          },
-          {
-            "name": "BM_serialization_size/1000/30",
-            "value": 743.192875555552,
-            "unit": "us/iter",
-            "extra": "iterations: 450\ncpu: 743.1871844444989 us\nthreads: 1"
-          },
-          {
-            "name": "BM_serialization_size/1000/50",
-            "value": 819.3776030151041,
-            "unit": "us/iter",
-            "extra": "iterations: 398\ncpu: 819.3143643215727 us\nthreads: 1"
-          },
-          {
-            "name": "BM_serialization_size/1000/75",
-            "value": 820.586600478478,
-            "unit": "us/iter",
-            "extra": "iterations: 418\ncpu: 820.5264282295911 us\nthreads: 1"
-          },
-          {
-            "name": "BM_serialization_size/1000/100",
-            "value": 876.0932500000778,
-            "unit": "us/iter",
-            "extra": "iterations: 356\ncpu: 876.0673623595623 us\nthreads: 1"
-          },
-          {
-            "name": "BM_serialization_size/1000/150",
-            "value": 867.9136482411839,
-            "unit": "us/iter",
-            "extra": "iterations: 398\ncpu: 867.8545351760097 us\nthreads: 1"
-          },
-          {
-            "name": "BM_serialization_size/1000/200",
-            "value": 850.6636407765958,
-            "unit": "us/iter",
-            "extra": "iterations: 412\ncpu: 850.6202257281593 us\nthreads: 1"
-          },
-          {
-            "name": "BM_serialization_size/5000/3",
-            "value": 10918.103593752448,
-            "unit": "us/iter",
-            "extra": "iterations: 32\ncpu: 10917.39515625001 us\nthreads: 1"
-          },
-          {
-            "name": "BM_serialization_size/5000/5",
-            "value": 5294.076617648148,
-            "unit": "us/iter",
-            "extra": "iterations: 68\ncpu: 5293.27177941204 us\nthreads: 1"
-          },
-          {
-            "name": "BM_serialization_size/5000/10",
-            "value": 3719.9415612251737,
-            "unit": "us/iter",
-            "extra": "iterations: 98\ncpu: 3719.7621428567936 us\nthreads: 1"
-          },
-          {
-            "name": "BM_serialization_size/5000/15",
-            "value": 3650.923677083047,
-            "unit": "us/iter",
-            "extra": "iterations: 96\ncpu: 3650.760604166692 us\nthreads: 1"
-          },
-          {
-            "name": "BM_serialization_size/5000/20",
-            "value": 3841.9174615388165,
-            "unit": "us/iter",
-            "extra": "iterations: 91\ncpu: 3841.55218681299 us\nthreads: 1"
-          },
-          {
-            "name": "BM_serialization_size/5000/25",
-            "value": 3600.7348958335683,
-            "unit": "us/iter",
-            "extra": "iterations: 96\ncpu: 3600.504843749519 us\nthreads: 1"
-          },
-          {
-            "name": "BM_serialization_size/5000/30",
-            "value": 3721.825414893277,
-            "unit": "us/iter",
-            "extra": "iterations: 94\ncpu: 3721.616521276962 us\nthreads: 1"
-          },
-          {
-            "name": "BM_serialization_size/5000/50",
-            "value": 4092.8544022978617,
-            "unit": "us/iter",
-            "extra": "iterations: 87\ncpu: 4092.3997701150092 us\nthreads: 1"
-          },
-          {
-            "name": "BM_serialization_size/5000/75",
-            "value": 4092.8574470586573,
-            "unit": "us/iter",
-            "extra": "iterations: 85\ncpu: 4092.7477411768823 us\nthreads: 1"
-          },
-          {
-            "name": "BM_serialization_size/5000/100",
-            "value": 4383.7735949372345,
-            "unit": "us/iter",
-            "extra": "iterations: 79\ncpu: 4383.499379746843 us\nthreads: 1"
-          },
-          {
-            "name": "BM_serialization_size/5000/150",
-            "value": 4403.245670885875,
-            "unit": "us/iter",
-            "extra": "iterations: 79\ncpu: 4402.833405063293 us\nthreads: 1"
-          },
-          {
-            "name": "BM_serialization_size/5000/200",
-            "value": 4349.427050000542,
-            "unit": "us/iter",
-            "extra": "iterations: 80\ncpu: 4349.217474999989 us\nthreads: 1"
-          },
-          {
-            "name": "BM_deserialization/100/3",
-            "value": 34.74454476113802,
-            "unit": "us/iter",
-            "extra": "iterations: 9964\ncpu: 34.74429506222693 us\nthreads: 1"
-          },
-          {
-            "name": "BM_deserialization/100/5",
-            "value": 19.477256142966763,
-            "unit": "us/iter",
-            "extra": "iterations: 17459\ncpu: 19.47604616530217 us\nthreads: 1"
-          },
-          {
-            "name": "BM_deserialization/100/10",
-            "value": 15.14555093408387,
-            "unit": "us/iter",
-            "extra": "iterations: 22696\ncpu: 15.144961931619083 us\nthreads: 1"
-          },
-          {
-            "name": "BM_deserialization/100/15",
-            "value": 16.25461085343275,
-            "unit": "us/iter",
-            "extra": "iterations: 21560\ncpu: 16.253551901669123 us\nthreads: 1"
-          },
-          {
-            "name": "BM_deserialization/100/20",
-            "value": 15.812492995912264,
-            "unit": "us/iter",
-            "extra": "iterations: 21773\ncpu: 15.812378128875883 us\nthreads: 1"
-          },
-          {
-            "name": "BM_deserialization/100/25",
-            "value": 14.712081913861407,
-            "unit": "us/iter",
-            "extra": "iterations: 23659\ncpu: 14.71170877889835 us\nthreads: 1"
-          },
-          {
-            "name": "BM_deserialization/100/30",
-            "value": 14.54110040836937,
-            "unit": "us/iter",
-            "extra": "iterations: 23753\ncpu: 14.5407828905801 us\nthreads: 1"
-          },
-          {
-            "name": "BM_deserialization/100/50",
-            "value": 12.461725321117934,
-            "unit": "us/iter",
-            "extra": "iterations: 27949\ncpu: 12.461076997387709 us\nthreads: 1"
-          },
-          {
-            "name": "BM_deserialization/100/75",
-            "value": 12.148845799125871,
-            "unit": "us/iter",
-            "extra": "iterations: 28625\ncpu: 12.148160209606463 us\nthreads: 1"
-          },
-          {
-            "name": "BM_deserialization/100/100",
-            "value": 11.192505433383365,
-            "unit": "us/iter",
-            "extra": "iterations: 31104\ncpu: 11.19175996656386 us\nthreads: 1"
-          },
-          {
-            "name": "BM_deserialization/100/150",
-            "value": 10.761187109868692,
-            "unit": "us/iter",
-            "extra": "iterations: 32521\ncpu: 10.76086175086908 us\nthreads: 1"
-          },
-          {
-            "name": "BM_deserialization/100/200",
-            "value": 10.456032436244984,
-            "unit": "us/iter",
-            "extra": "iterations: 32587\ncpu: 10.455955380979566 us\nthreads: 1"
-          },
-          {
-            "name": "BM_deserialization/500/3",
-            "value": 169.27212658230331,
-            "unit": "us/iter",
-            "extra": "iterations: 2054\ncpu: 169.26338072054526 us\nthreads: 1"
-          },
-          {
-            "name": "BM_deserialization/500/5",
-            "value": 90.34055115255167,
-            "unit": "us/iter",
-            "extra": "iterations: 3861\ncpu: 90.33599974099081 us\nthreads: 1"
-          },
-          {
-            "name": "BM_deserialization/500/10",
-            "value": 76.78620965608297,
-            "unit": "us/iter",
-            "extra": "iterations: 4536\ncpu: 76.78293650793735 us\nthreads: 1"
-          },
-          {
-            "name": "BM_deserialization/500/15",
-            "value": 87.0478022908326,
-            "unit": "us/iter",
-            "extra": "iterations: 4016\ncpu: 87.04554058765727 us\nthreads: 1"
-          },
-          {
-            "name": "BM_deserialization/500/20",
-            "value": 79.0932152012524,
-            "unit": "us/iter",
-            "extra": "iterations: 4447\ncpu: 79.08981268271383 us\nthreads: 1"
-          },
-          {
-            "name": "BM_deserialization/500/25",
-            "value": 72.96006211051485,
-            "unit": "us/iter",
-            "extra": "iterations: 4814\ncpu: 72.95801454092427 us\nthreads: 1"
-          },
-          {
-            "name": "BM_deserialization/500/30",
-            "value": 68.18747563430365,
-            "unit": "us/iter",
-            "extra": "iterations: 4966\ncpu: 68.18270177204661 us\nthreads: 1"
-          },
-          {
-            "name": "BM_deserialization/500/50",
-            "value": 59.58725516173609,
-            "unit": "us/iter",
-            "extra": "iterations: 5812\ncpu: 59.5842365794921 us\nthreads: 1"
-          },
-          {
-            "name": "BM_deserialization/500/75",
-            "value": 55.808197391738204,
-            "unit": "us/iter",
-            "extra": "iterations: 6211\ncpu: 55.805337948806574 us\nthreads: 1"
-          },
-          {
-            "name": "BM_deserialization/500/100",
-            "value": 52.61547547683423,
-            "unit": "us/iter",
-            "extra": "iterations: 6606\ncpu: 52.61384589767038 us\nthreads: 1"
-          },
-          {
-            "name": "BM_deserialization/500/150",
-            "value": 50.43604634427514,
-            "unit": "us/iter",
-            "extra": "iterations: 6948\ncpu: 50.4336773172112 us\nthreads: 1"
-          },
-          {
-            "name": "BM_deserialization/500/200",
-            "value": 48.626300750810294,
-            "unit": "us/iter",
-            "extra": "iterations: 7059\ncpu: 48.621713273836 us\nthreads: 1"
-          },
-          {
-            "name": "BM_deserialization/1000/3",
-            "value": 334.9469187380461,
-            "unit": "us/iter",
-            "extra": "iterations: 1046\ncpu: 334.92144646270975 us\nthreads: 1"
-          },
-          {
-            "name": "BM_deserialization/1000/5",
-            "value": 185.481416799584,
-            "unit": "us/iter",
-            "extra": "iterations: 1881\ncpu: 185.45581499204513 us\nthreads: 1"
-          },
-          {
-            "name": "BM_deserialization/1000/10",
-            "value": 156.20284793466632,
-            "unit": "us/iter",
-            "extra": "iterations: 2203\ncpu: 156.1855251929202 us\nthreads: 1"
-          },
-          {
-            "name": "BM_deserialization/1000/15",
-            "value": 175.70879937464431,
-            "unit": "us/iter",
-            "extra": "iterations: 1919\ncpu: 175.68870088589387 us\nthreads: 1"
-          },
-          {
-            "name": "BM_deserialization/1000/20",
-            "value": 160.4032282958205,
-            "unit": "us/iter",
-            "extra": "iterations: 2177\ncpu: 160.39810794671197 us\nthreads: 1"
-          },
-          {
-            "name": "BM_deserialization/1000/25",
-            "value": 145.56414799332543,
-            "unit": "us/iter",
-            "extra": "iterations: 2392\ncpu: 145.5559887123659 us\nthreads: 1"
-          },
-          {
-            "name": "BM_deserialization/1000/30",
-            "value": 138.5587136019167,
-            "unit": "us/iter",
-            "extra": "iterations: 2507\ncpu: 138.54654607100548 us\nthreads: 1"
-          },
-          {
-            "name": "BM_deserialization/1000/50",
-            "value": 117.50658290943854,
-            "unit": "us/iter",
-            "extra": "iterations: 2949\ncpu: 117.50294947440405 us\nthreads: 1"
-          },
-          {
-            "name": "BM_deserialization/1000/75",
-            "value": 111.98495299685754,
-            "unit": "us/iter",
-            "extra": "iterations: 3170\ncpu: 111.9806397476244 us\nthreads: 1"
-          },
-          {
-            "name": "BM_deserialization/1000/100",
-            "value": 106.60494382362333,
-            "unit": "us/iter",
-            "extra": "iterations: 3311\ncpu: 106.59744639082986 us\nthreads: 1"
-          },
-          {
-            "name": "BM_deserialization/1000/150",
-            "value": 99.6285873925692,
-            "unit": "us/iter",
-            "extra": "iterations: 3490\ncpu: 99.61872406877403 us\nthreads: 1"
-          },
-          {
-            "name": "BM_deserialization/1000/200",
-            "value": 96.23930414493158,
-            "unit": "us/iter",
-            "extra": "iterations: 3643\ncpu: 96.23653664562876 us\nthreads: 1"
-          },
-          {
-            "name": "BM_deserialization/5000/3",
-            "value": 1690.664378640943,
-            "unit": "us/iter",
-            "extra": "iterations: 206\ncpu: 1690.616208738063 us\nthreads: 1"
-          },
-          {
-            "name": "BM_deserialization/5000/5",
-            "value": 918.7757265625152,
-            "unit": "us/iter",
-            "extra": "iterations: 384\ncpu: 918.6594192708657 us\nthreads: 1"
-          },
-          {
-            "name": "BM_deserialization/5000/10",
-            "value": 801.429279816663,
-            "unit": "us/iter",
-            "extra": "iterations: 436\ncpu: 801.3748600917979 us\nthreads: 1"
-          },
-          {
-            "name": "BM_deserialization/5000/15",
-            "value": 915.9595868419202,
-            "unit": "us/iter",
-            "extra": "iterations: 380\ncpu: 915.9292394735686 us\nthreads: 1"
-          },
-          {
-            "name": "BM_deserialization/5000/20",
-            "value": 838.8214744526789,
-            "unit": "us/iter",
-            "extra": "iterations: 411\ncpu: 838.7711240875776 us\nthreads: 1"
-          },
-          {
-            "name": "BM_deserialization/5000/25",
-            "value": 732.1670843882724,
-            "unit": "us/iter",
-            "extra": "iterations: 474\ncpu: 732.0973438818319 us\nthreads: 1"
-          },
-          {
-            "name": "BM_deserialization/5000/30",
-            "value": 702.5721341463162,
-            "unit": "us/iter",
-            "extra": "iterations: 492\ncpu: 702.5454268291996 us\nthreads: 1"
-          },
-          {
-            "name": "BM_deserialization/5000/50",
-            "value": 592.4291216217241,
-            "unit": "us/iter",
-            "extra": "iterations: 592\ncpu: 592.4241047297892 us\nthreads: 1"
-          },
-          {
-            "name": "BM_deserialization/5000/75",
-            "value": 556.7776490386004,
-            "unit": "us/iter",
-            "extra": "iterations: 624\ncpu: 556.7430897436418 us\nthreads: 1"
-          },
-          {
-            "name": "BM_deserialization/5000/100",
-            "value": 524.8453493254635,
-            "unit": "us/iter",
-            "extra": "iterations: 667\ncpu: 524.8404137930983 us\nthreads: 1"
-          },
-          {
-            "name": "BM_deserialization/5000/150",
-            "value": 493.8924430199712,
-            "unit": "us/iter",
-            "extra": "iterations: 702\ncpu: 493.8595099715512 us\nthreads: 1"
-          },
-          {
-            "name": "BM_deserialization/5000/200",
-            "value": 473.86541450064857,
-            "unit": "us/iter",
-            "extra": "iterations: 731\ncpu: 473.8556484267904 us\nthreads: 1"
-          },
-          {
-            "name": "BM_read_eager/100/3",
-            "value": 42.48171112748718,
-            "unit": "us/iter",
-            "extra": "iterations: 8142\ncpu: 42.48009825595779 us\nthreads: 1"
-          },
-          {
-            "name": "BM_read_eager/100/32",
-            "value": 21.84083791588432,
-            "unit": "us/iter",
-            "extra": "iterations: 15930\ncpu: 21.83909968612404 us\nthreads: 1"
-          },
-          {
-            "name": "BM_read_eager/500/3",
-            "value": 180.828999479456,
-            "unit": "us/iter",
-            "extra": "iterations: 1921\ncpu: 180.81122540343318 us\nthreads: 1"
-          },
-          {
-            "name": "BM_read_eager/500/32",
-            "value": 74.89770826161511,
-            "unit": "us/iter",
-            "extra": "iterations: 4648\ncpu: 74.8970875645379 us\nthreads: 1"
-          },
-          {
-            "name": "BM_read_eager/1000/3",
-            "value": 353.0544408493781,
-            "unit": "us/iter",
-            "extra": "iterations: 989\ncpu: 353.05185338724283 us\nthreads: 1"
-          },
-          {
-            "name": "BM_read_eager/1000/32",
-            "value": 144.74850249167838,
-            "unit": "us/iter",
-            "extra": "iterations: 2408\ncpu: 144.73908014951311 us\nthreads: 1"
-          },
-          {
-            "name": "BM_read_eager/5000/3",
-            "value": 1747.3624120606219,
-            "unit": "us/iter",
-            "extra": "iterations: 199\ncpu: 1747.0558341709984 us\nthreads: 1"
-          },
-          {
-            "name": "BM_read_eager/5000/32",
-            "value": 712.9777137013807,
-            "unit": "us/iter",
-            "extra": "iterations: 489\ncpu: 712.8886094069402 us\nthreads: 1"
-          },
-          {
-            "name": "BM_read_eager/10000/3",
-            "value": 3517.7332886600125,
-            "unit": "us/iter",
-            "extra": "iterations: 97\ncpu: 3517.6997525770703 us\nthreads: 1"
-          },
-          {
-            "name": "BM_read_eager/10000/32",
-            "value": 1503.5841558442155,
-            "unit": "us/iter",
-            "extra": "iterations: 231\ncpu: 1503.4240000000348 us\nthreads: 1"
-          },
-          {
-            "name": "BM_read_view/100/3",
-            "value": 102.45650299402415,
-            "unit": "us/iter",
-            "extra": "iterations: 3340\ncpu: 102.45386137724866 us\nthreads: 1"
-          },
-          {
-            "name": "BM_read_view/100/32",
-            "value": 24.003503310339134,
-            "unit": "us/iter",
-            "extra": "iterations: 14500\ncpu: 24.0019609655182 us\nthreads: 1"
-          },
-          {
-            "name": "BM_read_view/500/3",
-            "value": 510.05191498562414,
-            "unit": "us/iter",
-            "extra": "iterations: 694\ncpu: 510.0475778098311 us\nthreads: 1"
-          },
-          {
-            "name": "BM_read_view/500/32",
-            "value": 37.877597797348685,
-            "unit": "us/iter",
-            "extra": "iterations: 9080\ncpu: 37.87510980175979 us\nthreads: 1"
-          },
-          {
-            "name": "BM_read_view/1000/3",
-            "value": 1022.3775355030502,
-            "unit": "us/iter",
-            "extra": "iterations: 338\ncpu: 1022.3058934910588 us\nthreads: 1"
-          },
-          {
-            "name": "BM_read_view/1000/32",
-            "value": 59.611694406309454,
-            "unit": "us/iter",
-            "extra": "iterations: 5828\ncpu: 59.60766781057359 us\nthreads: 1"
-          },
-          {
-            "name": "BM_read_view/5000/3",
-            "value": 5108.554426470846,
-            "unit": "us/iter",
-            "extra": "iterations: 68\ncpu: 5108.346014705824 us\nthreads: 1"
-          },
-          {
-            "name": "BM_read_view/5000/32",
-            "value": 197.41682947490239,
-            "unit": "us/iter",
-            "extra": "iterations: 1771\ncpu: 197.4080976849208 us\nthreads: 1"
-          },
-          {
-            "name": "BM_read_view/10000/3",
-            "value": 10236.80523529519,
-            "unit": "us/iter",
-            "extra": "iterations: 34\ncpu: 10236.088264705628 us\nthreads: 1"
-          },
-          {
-            "name": "BM_read_view/10000/32",
-            "value": 372.232515474874,
-            "unit": "us/iter",
-            "extra": "iterations: 937\ncpu: 372.2107662753251 us\nthreads: 1"
-          }
-        ]
-      },
       {
         "commit": {
           "author": {
@@ -48612,6 +46656,1950 @@ window.BENCHMARK_DATA = {
             "value": 213.7538118509481,
             "unit": "us/iter",
             "extra": "iterations: 1637\ncpu: 213.7365986560572 us\nthreads: 1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "richard.schaefer@zoho.com",
+            "name": "Richard A. Schäfer",
+            "username": "riasc"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "0c9aeef9ed6735caaec7fc6952d349316cff02d3",
+          "message": "CLI build: update cxxopts from 3.2.0 to 3.3.1 (#703)",
+          "timestamp": "2026-12-01T22:55:52-06:00",
+          "tree_id": "3aa72824cbb48156fbba51065579acb4c135abf4",
+          "url": "https://github.com/genogrove/genogrove/commit/0c9aeef9ed6735caaec7fc6952d349316cff02d3"
+        },
+        "date": 1796188038202,
+        "tool": "googlecpp",
+        "benches": [
+          {
+            "name": "BM_control_cpu",
+            "value": 109.17493983791479,
+            "unit": "us/iter",
+            "extra": "iterations: 3208\ncpu: 109.16455985037406 us\nthreads: 1"
+          },
+          {
+            "name": "BM_control_memory",
+            "value": 1329.266931297761,
+            "unit": "us/iter",
+            "extra": "iterations: 262\ncpu: 1329.1723511450386 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_unsorted/100/3",
+            "value": 12.977884427505044,
+            "unit": "us/iter",
+            "extra": "iterations: 27022\ncpu: 12.977669454518553 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_unsorted/100/5",
+            "value": 7.152102485551182,
+            "unit": "us/iter",
+            "extra": "iterations: 48963\ncpu: 7.151665747605331 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_unsorted/100/10",
+            "value": 4.208610389921071,
+            "unit": "us/iter",
+            "extra": "iterations: 83504\ncpu: 4.208445715175323 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_unsorted/100/15",
+            "value": 3.7440548098193753,
+            "unit": "us/iter",
+            "extra": "iterations: 93122\ncpu: 3.7437117866884315 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_unsorted/100/20",
+            "value": 3.2413180684693885,
+            "unit": "us/iter",
+            "extra": "iterations: 107873\ncpu: 3.240994243230473 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_unsorted/100/25",
+            "value": 3.2925162818689495,
+            "unit": "us/iter",
+            "extra": "iterations: 104687\ncpu: 3.292345210006975 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_unsorted/100/30",
+            "value": 3.0882282510736805,
+            "unit": "us/iter",
+            "extra": "iterations: 113178\ncpu: 3.088030774532162 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_unsorted/100/50",
+            "value": 2.919797626911442,
+            "unit": "us/iter",
+            "extra": "iterations: 119591\ncpu: 2.919696306578248 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_unsorted/100/75",
+            "value": 2.7826475261855106,
+            "unit": "us/iter",
+            "extra": "iterations: 125737\ncpu: 2.782344250300241 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_unsorted/100/100",
+            "value": 2.744921710608609,
+            "unit": "us/iter",
+            "extra": "iterations: 127744\ncpu: 2.7447721536823693 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_unsorted/100/150",
+            "value": 2.596083294257512,
+            "unit": "us/iter",
+            "extra": "iterations: 134355\ncpu: 2.5958462282758417 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_unsorted/100/200",
+            "value": 2.6077315395276526,
+            "unit": "us/iter",
+            "extra": "iterations: 132716\ncpu: 2.607501318605139 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_unsorted/500/3",
+            "value": 78.82195843742711,
+            "unit": "us/iter",
+            "extra": "iterations: 4403\ncpu: 78.82044583238662 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_unsorted/500/5",
+            "value": 40.969971885657664,
+            "unit": "us/iter",
+            "extra": "iterations: 8501\ncpu: 40.96732219738838 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_unsorted/500/10",
+            "value": 25.181077452540176,
+            "unit": "us/iter",
+            "extra": "iterations: 13802\ncpu: 25.179943921170903 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_unsorted/500/15",
+            "value": 22.698086797147432,
+            "unit": "us/iter",
+            "extra": "iterations: 15277\ncpu: 22.696487464816382 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_unsorted/500/20",
+            "value": 22.511588101265346,
+            "unit": "us/iter",
+            "extra": "iterations: 15800\ncpu: 22.509609050633056 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_unsorted/500/25",
+            "value": 20.5837755526499,
+            "unit": "us/iter",
+            "extra": "iterations: 16828\ncpu: 20.583004575707097 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_unsorted/500/30",
+            "value": 19.083207319100975,
+            "unit": "us/iter",
+            "extra": "iterations: 18035\ncpu: 19.08203271416684 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_unsorted/500/50",
+            "value": 17.462898303373382,
+            "unit": "us/iter",
+            "extra": "iterations: 19804\ncpu: 17.462207028883235 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_unsorted/500/75",
+            "value": 16.982357526358317,
+            "unit": "us/iter",
+            "extra": "iterations: 20488\ncpu: 16.980597227645326 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_unsorted/500/100",
+            "value": 16.749568039949455,
+            "unit": "us/iter",
+            "extra": "iterations: 20826\ncpu: 16.748209017574066 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_unsorted/500/150",
+            "value": 16.895455938514353,
+            "unit": "us/iter",
+            "extra": "iterations: 20948\ncpu: 16.894755632995984 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_unsorted/500/200",
+            "value": 17.127419898407496,
+            "unit": "us/iter",
+            "extra": "iterations: 20474\ncpu: 17.12574338185019 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_unsorted/1000/3",
+            "value": 212.81643938461386,
+            "unit": "us/iter",
+            "extra": "iterations: 1625\ncpu: 212.79952246153863 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_unsorted/1000/5",
+            "value": 95.33180898876074,
+            "unit": "us/iter",
+            "extra": "iterations: 3649\ncpu: 95.32840476843099 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_unsorted/1000/10",
+            "value": 57.809222593582774,
+            "unit": "us/iter",
+            "extra": "iterations: 5984\ncpu: 57.805344752674024 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_unsorted/1000/15",
+            "value": 49.50525961808952,
+            "unit": "us/iter",
+            "extra": "iterations: 7122\ncpu: 49.50321693344598 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_unsorted/1000/20",
+            "value": 48.194144559734376,
+            "unit": "us/iter",
+            "extra": "iterations: 7132\ncpu: 48.18862647223763 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_unsorted/1000/25",
+            "value": 46.6841108870967,
+            "unit": "us/iter",
+            "extra": "iterations: 7440\ncpu: 46.681752284945844 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_unsorted/1000/30",
+            "value": 44.052080325364884,
+            "unit": "us/iter",
+            "extra": "iterations: 7868\ncpu: 44.0487590238948 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_unsorted/1000/50",
+            "value": 40.291901569693465,
+            "unit": "us/iter",
+            "extra": "iterations: 8473\ncpu: 40.288340257287786 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_unsorted/1000/75",
+            "value": 38.15153425545902,
+            "unit": "us/iter",
+            "extra": "iterations: 9254\ncpu: 38.147792306030034 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_unsorted/1000/100",
+            "value": 36.69084394974598,
+            "unit": "us/iter",
+            "extra": "iterations: 9074\ncpu: 36.69029193299496 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_unsorted/1000/150",
+            "value": 37.12805724675396,
+            "unit": "us/iter",
+            "extra": "iterations: 9625\ncpu: 37.12459033766226 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_unsorted/1000/200",
+            "value": 38.29249323151326,
+            "unit": "us/iter",
+            "extra": "iterations: 8643\ncpu: 38.2886364688191 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_unsorted/5000/3",
+            "value": 1987.440537142707,
+            "unit": "us/iter",
+            "extra": "iterations: 175\ncpu: 1987.2489885714474 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_unsorted/5000/5",
+            "value": 1131.330174757198,
+            "unit": "us/iter",
+            "extra": "iterations: 309\ncpu: 1131.2097281553392 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_unsorted/5000/10",
+            "value": 723.4825443299659,
+            "unit": "us/iter",
+            "extra": "iterations: 485\ncpu: 723.4466061855633 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_unsorted/5000/15",
+            "value": 616.0175043783614,
+            "unit": "us/iter",
+            "extra": "iterations: 571\ncpu: 615.976420315231 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_unsorted/5000/20",
+            "value": 557.3586401944438,
+            "unit": "us/iter",
+            "extra": "iterations: 617\ncpu: 557.3492139384151 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_unsorted/5000/25",
+            "value": 532.2680273972807,
+            "unit": "us/iter",
+            "extra": "iterations: 657\ncpu: 532.246981735164 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_unsorted/5000/30",
+            "value": 526.0420150602258,
+            "unit": "us/iter",
+            "extra": "iterations: 664\ncpu: 525.9809969879603 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_unsorted/5000/50",
+            "value": 511.03013636365006,
+            "unit": "us/iter",
+            "extra": "iterations: 682\ncpu: 511.0203841642267 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_unsorted/5000/75",
+            "value": 477.9787558620761,
+            "unit": "us/iter",
+            "extra": "iterations: 725\ncpu: 477.95932827585443 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_unsorted/5000/100",
+            "value": 466.29500000001224,
+            "unit": "us/iter",
+            "extra": "iterations: 733\ncpu: 466.23656480218267 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_unsorted/5000/150",
+            "value": 453.4853772609992,
+            "unit": "us/iter",
+            "extra": "iterations: 774\ncpu: 453.4351989664048 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_unsorted/5000/200",
+            "value": 443.0463954081351,
+            "unit": "us/iter",
+            "extra": "iterations: 784\ncpu: 443.0195395408182 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_sorted/100/3",
+            "value": 11.064131632329454,
+            "unit": "us/iter",
+            "extra": "iterations: 31550\ncpu: 11.062905293185455 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_sorted/100/5",
+            "value": 5.673632583314596,
+            "unit": "us/iter",
+            "extra": "iterations: 61154\ncpu: 5.6735406351178925 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_sorted/100/10",
+            "value": 3.910196357179344,
+            "unit": "us/iter",
+            "extra": "iterations: 89546\ncpu: 3.909998749246265 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_sorted/100/15",
+            "value": 3.3935658032697082,
+            "unit": "us/iter",
+            "extra": "iterations: 103004\ncpu: 3.393427284377366 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_sorted/100/20",
+            "value": 3.263592416255847,
+            "unit": "us/iter",
+            "extra": "iterations: 105858\ncpu: 3.2635350847361853 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_sorted/100/25",
+            "value": 3.185848381430941,
+            "unit": "us/iter",
+            "extra": "iterations: 109881\ncpu: 3.1855435152574323 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_sorted/100/30",
+            "value": 3.080756733336781,
+            "unit": "us/iter",
+            "extra": "iterations: 113094\ncpu: 3.080510637169111 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_sorted/100/50",
+            "value": 3.1035632050753588,
+            "unit": "us/iter",
+            "extra": "iterations: 112222\ncpu: 3.103295173851803 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_sorted/100/75",
+            "value": 3.027280745491801,
+            "unit": "us/iter",
+            "extra": "iterations: 115521\ncpu: 3.027126686922625 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_sorted/100/100",
+            "value": 3.135638599861769,
+            "unit": "us/iter",
+            "extra": "iterations: 111389\ncpu: 3.135346407634497 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_sorted/100/150",
+            "value": 2.954362745430339,
+            "unit": "us/iter",
+            "extra": "iterations: 117956\ncpu: 2.954223201871864 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_sorted/100/200",
+            "value": 2.965393217783294,
+            "unit": "us/iter",
+            "extra": "iterations: 118044\ncpu: 2.965157398936045 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_sorted/500/3",
+            "value": 62.14790410228763,
+            "unit": "us/iter",
+            "extra": "iterations: 5631\ncpu: 62.14679914757588 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_sorted/500/5",
+            "value": 31.20939217900148,
+            "unit": "us/iter",
+            "extra": "iterations: 9743\ncpu: 31.207317766602213 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_sorted/500/10",
+            "value": 20.053973109627453,
+            "unit": "us/iter",
+            "extra": "iterations: 17404\ncpu: 20.052653642840898 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_sorted/500/15",
+            "value": 17.666869200022088,
+            "unit": "us/iter",
+            "extra": "iterations: 19763\ncpu: 17.666179881597284 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_sorted/500/20",
+            "value": 17.173808710166416,
+            "unit": "us/iter",
+            "extra": "iterations: 20367\ncpu: 17.172324839200446 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_sorted/500/25",
+            "value": 16.247226906789976,
+            "unit": "us/iter",
+            "extra": "iterations: 21489\ncpu: 16.24549937177147 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_sorted/500/30",
+            "value": 16.02023932094539,
+            "unit": "us/iter",
+            "extra": "iterations: 21795\ncpu: 16.019923285156644 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_sorted/500/50",
+            "value": 15.636958017493566,
+            "unit": "us/iter",
+            "extra": "iterations: 22295\ncpu: 15.634157568961534 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_sorted/500/75",
+            "value": 15.701254424281467,
+            "unit": "us/iter",
+            "extra": "iterations: 22207\ncpu: 15.700952492457345 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_sorted/500/100",
+            "value": 15.72921643971042,
+            "unit": "us/iter",
+            "extra": "iterations: 22251\ncpu: 15.727920408071773 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_sorted/500/150",
+            "value": 15.890836882976066,
+            "unit": "us/iter",
+            "extra": "iterations: 22021\ncpu: 15.888784115162755 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_sorted/500/200",
+            "value": 15.813654780174627,
+            "unit": "us/iter",
+            "extra": "iterations: 22154\ncpu: 15.812781484156238 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_sorted/1000/3",
+            "value": 146.7999092809433,
+            "unit": "us/iter",
+            "extra": "iterations: 2392\ncpu: 146.78748160534715 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_sorted/1000/5",
+            "value": 67.60718881527805,
+            "unit": "us/iter",
+            "extra": "iterations: 5132\ncpu: 67.60370771629057 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_sorted/1000/10",
+            "value": 41.78980292145478,
+            "unit": "us/iter",
+            "extra": "iterations: 8352\ncpu: 41.787515924329256 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_sorted/1000/15",
+            "value": 36.40721048226712,
+            "unit": "us/iter",
+            "extra": "iterations: 9559\ncpu: 36.40516183701317 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_sorted/1000/20",
+            "value": 35.251478634204666,
+            "unit": "us/iter",
+            "extra": "iterations: 9899\ncpu: 35.24493645822829 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_sorted/1000/25",
+            "value": 33.64437626726051,
+            "unit": "us/iter",
+            "extra": "iterations: 10357\ncpu: 33.641615139518414 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_sorted/1000/30",
+            "value": 32.69477599474755,
+            "unit": "us/iter",
+            "extra": "iterations: 10656\ncpu: 32.69298939564532 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_sorted/1000/50",
+            "value": 31.675370211991382,
+            "unit": "us/iter",
+            "extra": "iterations: 10991\ncpu: 31.672122281867583 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_sorted/1000/75",
+            "value": 31.925791704733474,
+            "unit": "us/iter",
+            "extra": "iterations: 10946\ncpu: 31.923731682805656 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_sorted/1000/100",
+            "value": 31.690818717688988,
+            "unit": "us/iter",
+            "extra": "iterations: 11027\ncpu: 31.68832447628522 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_sorted/1000/150",
+            "value": 32.094051531270196,
+            "unit": "us/iter",
+            "extra": "iterations: 10906\ncpu: 32.0917394094987 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_sorted/1000/200",
+            "value": 32.304132722900924,
+            "unit": "us/iter",
+            "extra": "iterations: 10812\ncpu: 32.30139095449598 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_sorted/5000/3",
+            "value": 868.5185586034578,
+            "unit": "us/iter",
+            "extra": "iterations: 401\ncpu: 868.4445411471319 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_sorted/5000/5",
+            "value": 411.09998475969405,
+            "unit": "us/iter",
+            "extra": "iterations: 853\ncpu: 411.04660726845583 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_sorted/5000/10",
+            "value": 255.0104502924073,
+            "unit": "us/iter",
+            "extra": "iterations: 1368\ncpu: 255.0007258771901 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_sorted/5000/15",
+            "value": 211.30991364734925,
+            "unit": "us/iter",
+            "extra": "iterations: 1656\ncpu: 211.3017125603814 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_sorted/5000/20",
+            "value": 198.8235741898903,
+            "unit": "us/iter",
+            "extra": "iterations: 1759\ncpu: 198.80441955656448 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_sorted/5000/25",
+            "value": 188.96956517035633,
+            "unit": "us/iter",
+            "extra": "iterations: 1849\ncpu: 188.95032828555875 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_sorted/5000/30",
+            "value": 182.89285796343668,
+            "unit": "us/iter",
+            "extra": "iterations: 1915\ncpu: 182.8848381201101 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_sorted/5000/50",
+            "value": 173.24872731780198,
+            "unit": "us/iter",
+            "extra": "iterations: 2017\ncpu: 173.23636043629313 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_sorted/5000/75",
+            "value": 161.90862182152395,
+            "unit": "us/iter",
+            "extra": "iterations: 2163\ncpu: 161.89958945908413 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_sorted/5000/100",
+            "value": 161.98902731479882,
+            "unit": "us/iter",
+            "extra": "iterations: 2160\ncpu: 161.9797074074114 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_sorted/5000/150",
+            "value": 162.22681620369093,
+            "unit": "us/iter",
+            "extra": "iterations: 2160\ncpu: 162.22126018519134 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_sorted/5000/200",
+            "value": 164.41933552941384,
+            "unit": "us/iter",
+            "extra": "iterations: 2125\ncpu: 164.41040564705764 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_sorted/100/3",
+            "value": 4.9500735147595725,
+            "unit": "us/iter",
+            "extra": "iterations: 70258\ncpu: 4.9499879871331816 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_sorted/100/5",
+            "value": 2.628112426569543,
+            "unit": "us/iter",
+            "extra": "iterations: 132949\ncpu: 2.627990101467389 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_sorted/100/10",
+            "value": 1.889008231910035,
+            "unit": "us/iter",
+            "extra": "iterations: 183554\ncpu: 1.888820341697828 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_sorted/100/15",
+            "value": 1.5947253620605628,
+            "unit": "us/iter",
+            "extra": "iterations: 215917\ncpu: 1.5945799867541788 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_sorted/100/20",
+            "value": 1.4681166812315432,
+            "unit": "us/iter",
+            "extra": "iterations: 238016\ncpu: 1.4680240446020356 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_sorted/100/25",
+            "value": 1.4786653215390544,
+            "unit": "us/iter",
+            "extra": "iterations: 236161\ncpu: 1.4785319548952098 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_sorted/100/30",
+            "value": 1.3791372029373201,
+            "unit": "us/iter",
+            "extra": "iterations: 253566\ncpu: 1.3790551572371794 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_sorted/100/50",
+            "value": 1.3489358330905308,
+            "unit": "us/iter",
+            "extra": "iterations: 257625\ncpu: 1.3487146084424628 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_sorted/100/75",
+            "value": 1.2941213044656483,
+            "unit": "us/iter",
+            "extra": "iterations: 269413\ncpu: 1.2940695289388304 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_sorted/100/100",
+            "value": 1.3050518398725686,
+            "unit": "us/iter",
+            "extra": "iterations: 266513\ncpu: 1.3049754796201736 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_sorted/100/150",
+            "value": 1.2025744892635415,
+            "unit": "us/iter",
+            "extra": "iterations: 291344\ncpu: 1.2024803668515396 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_sorted/100/200",
+            "value": 1.2038269397501968,
+            "unit": "us/iter",
+            "extra": "iterations: 290656\ncpu: 1.2037787384399559 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_sorted/500/3",
+            "value": 44.197848255887685,
+            "unit": "us/iter",
+            "extra": "iterations: 7941\ncpu: 44.192833396297104 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_sorted/500/5",
+            "value": 19.79604873592932,
+            "unit": "us/iter",
+            "extra": "iterations: 16969\ncpu: 19.79488325770566 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_sorted/500/10",
+            "value": 11.181856914723628,
+            "unit": "us/iter",
+            "extra": "iterations: 31310\ncpu: 11.18128965186801 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_sorted/500/15",
+            "value": 9.044437700314827,
+            "unit": "us/iter",
+            "extra": "iterations: 35257\ncpu: 9.043811384973568 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_sorted/500/20",
+            "value": 7.836871657512556,
+            "unit": "us/iter",
+            "extra": "iterations: 44241\ncpu: 7.836460681268362 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_sorted/500/25",
+            "value": 7.094776031913739,
+            "unit": "us/iter",
+            "extra": "iterations: 49132\ncpu: 7.094159671903951 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_sorted/500/30",
+            "value": 6.778944301828073,
+            "unit": "us/iter",
+            "extra": "iterations: 51420\ncpu: 6.778687047841293 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_sorted/500/50",
+            "value": 6.038012283816106,
+            "unit": "us/iter",
+            "extra": "iterations: 57474\ncpu: 6.037599975641178 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_sorted/500/75",
+            "value": 5.726277161605952,
+            "unit": "us/iter",
+            "extra": "iterations: 60499\ncpu: 5.725851435561138 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_sorted/500/100",
+            "value": 5.6113209785502205,
+            "unit": "us/iter",
+            "extra": "iterations: 62378\ncpu: 5.610803151752238 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_sorted/500/150",
+            "value": 5.534712382941311,
+            "unit": "us/iter",
+            "extra": "iterations: 63216\ncpu: 5.534617644267307 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_sorted/500/200",
+            "value": 5.419525365861511,
+            "unit": "us/iter",
+            "extra": "iterations: 64437\ncpu: 5.419243990254039 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_sorted/1000/3",
+            "value": 81.90309418015273,
+            "unit": "us/iter",
+            "extra": "iterations: 4141\ncpu: 81.8960659261097 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_sorted/1000/5",
+            "value": 39.56837271842394,
+            "unit": "us/iter",
+            "extra": "iterations: 8218\ncpu: 39.56499367242573 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_sorted/1000/10",
+            "value": 22.411061522552327,
+            "unit": "us/iter",
+            "extra": "iterations: 15474\ncpu: 22.409781698332605 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_sorted/1000/15",
+            "value": 18.051253261821067,
+            "unit": "us/iter",
+            "extra": "iterations: 19391\ncpu: 18.050159197565723 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_sorted/1000/20",
+            "value": 15.719426035766986,
+            "unit": "us/iter",
+            "extra": "iterations: 22423\ncpu: 15.718345850242388 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_sorted/1000/25",
+            "value": 14.980490494134054,
+            "unit": "us/iter",
+            "extra": "iterations: 23354\ncpu: 14.979077074591705 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_sorted/1000/30",
+            "value": 13.650768557244767,
+            "unit": "us/iter",
+            "extra": "iterations: 25583\ncpu: 13.64928425126069 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_sorted/1000/50",
+            "value": 11.990322944136944,
+            "unit": "us/iter",
+            "extra": "iterations: 29197\ncpu: 11.98846196527066 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_sorted/1000/75",
+            "value": 11.430741930188155,
+            "unit": "us/iter",
+            "extra": "iterations: 30453\ncpu: 11.42924631399192 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_sorted/1000/100",
+            "value": 11.382602119335738,
+            "unit": "us/iter",
+            "extra": "iterations: 30670\ncpu: 11.382001532441967 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_sorted/1000/150",
+            "value": 10.886629104616066,
+            "unit": "us/iter",
+            "extra": "iterations: 32098\ncpu: 10.885322699234148 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_sorted/1000/200",
+            "value": 10.802003127515196,
+            "unit": "us/iter",
+            "extra": "iterations: 32294\ncpu: 10.800351210751197 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_sorted/5000/3",
+            "value": 387.26325802876073,
+            "unit": "us/iter",
+            "extra": "iterations: 903\ncpu: 387.2265415282261 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_sorted/5000/5",
+            "value": 192.68098285399992,
+            "unit": "us/iter",
+            "extra": "iterations: 1808\ncpu: 192.66952433629393 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_sorted/5000/10",
+            "value": 108.5875631399355,
+            "unit": "us/iter",
+            "extra": "iterations: 3223\ncpu: 108.57473099596012 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_sorted/5000/15",
+            "value": 87.48643203397808,
+            "unit": "us/iter",
+            "extra": "iterations: 4002\ncpu: 87.47729060470336 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_sorted/5000/20",
+            "value": 74.60048612297005,
+            "unit": "us/iter",
+            "extra": "iterations: 4684\ncpu: 74.59619449188386 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_sorted/5000/25",
+            "value": 69.65430568910527,
+            "unit": "us/iter",
+            "extra": "iterations: 4992\ncpu: 69.64835737179078 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_sorted/5000/30",
+            "value": 66.1029263734133,
+            "unit": "us/iter",
+            "extra": "iterations: 5297\ncpu: 66.0907730791043 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_sorted/5000/50",
+            "value": 59.752210229213425,
+            "unit": "us/iter",
+            "extra": "iterations: 5846\ncpu: 59.74795159083075 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_sorted/5000/75",
+            "value": 55.86327595584711,
+            "unit": "us/iter",
+            "extra": "iterations: 6251\ncpu: 55.8537800351936 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_sorted/5000/100",
+            "value": 54.756202762079695,
+            "unit": "us/iter",
+            "extra": "iterations: 6372\ncpu: 54.749565128685795 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_sorted/5000/150",
+            "value": 53.976190880990494,
+            "unit": "us/iter",
+            "extra": "iterations: 6470\ncpu: 53.97084111282585 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_sorted/5000/200",
+            "value": 52.835828562781664,
+            "unit": "us/iter",
+            "extra": "iterations: 6603\ncpu: 52.82713448432604 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_unsorted/100/3",
+            "value": 9.27107487323616,
+            "unit": "us/iter",
+            "extra": "iterations: 36288\ncpu: 9.270262759038987 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_unsorted/100/5",
+            "value": 4.639590703174455,
+            "unit": "us/iter",
+            "extra": "iterations: 75273\ncpu: 4.638915215283041 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_unsorted/100/10",
+            "value": 2.930599048478814,
+            "unit": "us/iter",
+            "extra": "iterations: 119598\ncpu: 2.930179852505797 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_unsorted/100/15",
+            "value": 2.451527487718324,
+            "unit": "us/iter",
+            "extra": "iterations: 141063\ncpu: 2.4511244621198314 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_unsorted/100/20",
+            "value": 2.1494101086042963,
+            "unit": "us/iter",
+            "extra": "iterations: 163069\ncpu: 2.1492662737859667 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_unsorted/100/25",
+            "value": 2.157145717942988,
+            "unit": "us/iter",
+            "extra": "iterations: 162492\ncpu: 2.15681504935635 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_unsorted/100/30",
+            "value": 2.0694501904378826,
+            "unit": "us/iter",
+            "extra": "iterations: 169084\ncpu: 2.069352428378893 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_unsorted/100/50",
+            "value": 2.0587136624422406,
+            "unit": "us/iter",
+            "extra": "iterations: 170987\ncpu: 2.058316117599607 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_unsorted/100/75",
+            "value": 1.9948057617109818,
+            "unit": "us/iter",
+            "extra": "iterations: 175434\ncpu: 1.99463447792333 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_unsorted/100/100",
+            "value": 1.9805942652288058,
+            "unit": "us/iter",
+            "extra": "iterations: 176014\ncpu: 1.9802026656971063 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_unsorted/100/150",
+            "value": 1.9028168373275982,
+            "unit": "us/iter",
+            "extra": "iterations: 182428\ncpu: 1.9024694071084536 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_unsorted/100/200",
+            "value": 1.9062503936405422,
+            "unit": "us/iter",
+            "extra": "iterations: 183543\ncpu: 1.9061220967293384 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_unsorted/500/3",
+            "value": 48.82482296450882,
+            "unit": "us/iter",
+            "extra": "iterations: 7185\ncpu: 48.81879359777359 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_unsorted/500/5",
+            "value": 24.37202871989589,
+            "unit": "us/iter",
+            "extra": "iterations: 14241\ncpu: 24.368377080261318 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_unsorted/500/10",
+            "value": 15.818170697400936,
+            "unit": "us/iter",
+            "extra": "iterations: 22039\ncpu: 15.816657833839834 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_unsorted/500/15",
+            "value": 13.744887321736483,
+            "unit": "us/iter",
+            "extra": "iterations: 25524\ncpu: 13.744329376273297 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_unsorted/500/20",
+            "value": 12.40688987535219,
+            "unit": "us/iter",
+            "extra": "iterations: 28159\ncpu: 12.404949074895638 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_unsorted/500/25",
+            "value": 11.766985010420878,
+            "unit": "us/iter",
+            "extra": "iterations: 29754\ncpu: 11.764981347045804 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_unsorted/500/30",
+            "value": 11.33533143545103,
+            "unit": "us/iter",
+            "extra": "iterations: 30736\ncpu: 11.333335957834578 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_unsorted/500/50",
+            "value": 10.732329933536182,
+            "unit": "us/iter",
+            "extra": "iterations: 32649\ncpu: 10.731982541578638 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_unsorted/500/75",
+            "value": 10.471424575965141,
+            "unit": "us/iter",
+            "extra": "iterations: 33252\ncpu: 10.469854745579031 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_unsorted/500/100",
+            "value": 10.407762006595526,
+            "unit": "us/iter",
+            "extra": "iterations: 33669\ncpu: 10.40591882740831 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_unsorted/500/150",
+            "value": 10.281461294118131,
+            "unit": "us/iter",
+            "extra": "iterations: 34000\ncpu: 10.280699823529377 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_unsorted/500/200",
+            "value": 10.147311457336325,
+            "unit": "us/iter",
+            "extra": "iterations: 34467\ncpu: 10.1463643194942 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_unsorted/1000/3",
+            "value": 91.00423924223679,
+            "unit": "us/iter",
+            "extra": "iterations: 3695\ncpu: 91.00263139377434 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_unsorted/1000/5",
+            "value": 49.64248935263464,
+            "unit": "us/iter",
+            "extra": "iterations: 7044\ncpu: 49.63302825099385 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_unsorted/1000/10",
+            "value": 32.99150911323425,
+            "unit": "us/iter",
+            "extra": "iterations: 10589\ncpu: 32.98601161582701 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_unsorted/1000/15",
+            "value": 28.154566305927524,
+            "unit": "us/iter",
+            "extra": "iterations: 12382\ncpu: 28.15331351962676 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_unsorted/1000/20",
+            "value": 25.798808268740018,
+            "unit": "us/iter",
+            "extra": "iterations: 13545\ncpu: 25.798364710224018 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_unsorted/1000/25",
+            "value": 24.893707579432196,
+            "unit": "us/iter",
+            "extra": "iterations: 14038\ncpu: 24.89213249750614 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_unsorted/1000/30",
+            "value": 23.969207510696563,
+            "unit": "us/iter",
+            "extra": "iterations: 14486\ncpu: 23.967021261908656 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_unsorted/1000/50",
+            "value": 22.227908078351458,
+            "unit": "us/iter",
+            "extra": "iterations: 15622\ncpu: 22.22372679554487 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_unsorted/1000/75",
+            "value": 21.63738937395743,
+            "unit": "us/iter",
+            "extra": "iterations: 16149\ncpu: 21.63389503994113 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_unsorted/1000/100",
+            "value": 21.59955750947133,
+            "unit": "us/iter",
+            "extra": "iterations: 16093\ncpu: 21.59700714596391 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_unsorted/1000/150",
+            "value": 21.056223498980035,
+            "unit": "us/iter",
+            "extra": "iterations: 16622\ncpu: 21.054938274575104 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_unsorted/1000/200",
+            "value": 20.90268343426406,
+            "unit": "us/iter",
+            "extra": "iterations: 16679\ncpu: 20.89877522633215 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_unsorted/5000/3",
+            "value": 585.0532348994337,
+            "unit": "us/iter",
+            "extra": "iterations: 596\ncpu: 584.9576979865742 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_unsorted/5000/5",
+            "value": 369.589205181255,
+            "unit": "us/iter",
+            "extra": "iterations: 965\ncpu: 369.5467637305741 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_unsorted/5000/10",
+            "value": 170.1609164208667,
+            "unit": "us/iter",
+            "extra": "iterations: 2034\ncpu: 170.14780383481508 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_unsorted/5000/15",
+            "value": 147.94957100343785,
+            "unit": "us/iter",
+            "extra": "iterations: 2352\ncpu: 147.946931972784 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_unsorted/5000/20",
+            "value": 137.3107855164297,
+            "unit": "us/iter",
+            "extra": "iterations: 2527\ncpu: 137.30464068064248 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_unsorted/5000/25",
+            "value": 130.68330397300394,
+            "unit": "us/iter",
+            "extra": "iterations: 2668\ncpu: 130.68107646177367 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_unsorted/5000/30",
+            "value": 126.81260065288221,
+            "unit": "us/iter",
+            "extra": "iterations: 2757\ncpu: 126.80521690243515 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_unsorted/5000/50",
+            "value": 120.50722576224908,
+            "unit": "us/iter",
+            "extra": "iterations: 2919\ncpu: 120.49442171976705 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_unsorted/5000/75",
+            "value": 117.9268400134781,
+            "unit": "us/iter",
+            "extra": "iterations: 2969\ncpu: 117.91827248232113 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_unsorted/5000/100",
+            "value": 115.598551264966,
+            "unit": "us/iter",
+            "extra": "iterations: 3004\ncpu: 115.58543541943902 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_unsorted/5000/150",
+            "value": 118.38035499154265,
+            "unit": "us/iter",
+            "extra": "iterations: 2955\ncpu: 118.37148121827616 us\nthreads: 1"
+          },
+          {
+            "name": "BM_grove_creation_bulk_unsorted/5000/200",
+            "value": 116.64832165500098,
+            "unit": "us/iter",
+            "extra": "iterations: 2997\ncpu: 116.63699766433372 us\nthreads: 1"
+          },
+          {
+            "name": "BM_owns_chain/1000/3",
+            "value": 0.00721086873321718,
+            "unit": "ms/iter",
+            "extra": "iterations: 47293\ncpu: 0.007210267523735021 ms\nthreads: 1"
+          },
+          {
+            "name": "BM_owns_chain/10000/3",
+            "value": 0.008961588354545438,
+            "unit": "ms/iter",
+            "extra": "iterations: 38968\ncpu: 0.008960737014986994 ms\nthreads: 1"
+          },
+          {
+            "name": "BM_owns_chain/100000/3",
+            "value": 0.010525183118787295,
+            "unit": "ms/iter",
+            "extra": "iterations: 30685\ncpu: 0.010524094117647341 ms\nthreads: 1"
+          },
+          {
+            "name": "BM_owns_chain/1000/100",
+            "value": 0.00728017953088891,
+            "unit": "ms/iter",
+            "extra": "iterations: 46343\ncpu: 0.007279886455343956 ms\nthreads: 1"
+          },
+          {
+            "name": "BM_owns_chain/10000/100",
+            "value": 0.00827835811283212,
+            "unit": "ms/iter",
+            "extra": "iterations: 41459\ncpu: 0.008277513591741012 ms\nthreads: 1"
+          },
+          {
+            "name": "BM_owns_chain/100000/100",
+            "value": 0.009767311100735553,
+            "unit": "ms/iter",
+            "extra": "iterations: 34259\ncpu: 0.009766483055547373 ms\nthreads: 1"
+          },
+          {
+            "name": "BM_owns_interleaved/1000/3",
+            "value": 0.24234485031186725,
+            "unit": "ms/iter",
+            "extra": "iterations: 1443\ncpu: 0.24232794594595033 ms\nthreads: 1"
+          },
+          {
+            "name": "BM_owns_interleaved/10000/3",
+            "value": 2.5151459064746833,
+            "unit": "ms/iter",
+            "extra": "iterations: 139\ncpu: 2.5148965107914 ms\nthreads: 1"
+          },
+          {
+            "name": "BM_owns_interleaved/1000/100",
+            "value": 0.08650020069204524,
+            "unit": "ms/iter",
+            "extra": "iterations: 4046\ncpu: 0.08649504745427991 ms\nthreads: 1"
+          },
+          {
+            "name": "BM_owns_interleaved/10000/100",
+            "value": 0.8203315292741612,
+            "unit": "ms/iter",
+            "extra": "iterations: 427\ncpu: 0.8202350351287743 ms\nthreads: 1"
+          },
+          {
+            "name": "BM_serialization_size/100/3",
+            "value": 262.0645401350387,
+            "unit": "us/iter",
+            "extra": "iterations: 1333\ncpu: 262.0530975243748 us\nthreads: 1"
+          },
+          {
+            "name": "BM_serialization_size/100/5",
+            "value": 132.28612653373872,
+            "unit": "us/iter",
+            "extra": "iterations: 2608\ncpu: 132.27079869631814 us\nthreads: 1"
+          },
+          {
+            "name": "BM_serialization_size/100/10",
+            "value": 101.07439641203219,
+            "unit": "us/iter",
+            "extra": "iterations: 3456\ncpu: 101.06485098379011 us\nthreads: 1"
+          },
+          {
+            "name": "BM_serialization_size/100/15",
+            "value": 102.70235764705028,
+            "unit": "us/iter",
+            "extra": "iterations: 3400\ncpu: 102.69330058822761 us\nthreads: 1"
+          },
+          {
+            "name": "BM_serialization_size/100/20",
+            "value": 105.48026379257179,
+            "unit": "us/iter",
+            "extra": "iterations: 3317\ncpu: 105.47258757914412 us\nthreads: 1"
+          },
+          {
+            "name": "BM_serialization_size/100/25",
+            "value": 109.29449436444362,
+            "unit": "us/iter",
+            "extra": "iterations: 3194\ncpu: 109.2857849092041 us\nthreads: 1"
+          },
+          {
+            "name": "BM_serialization_size/100/30",
+            "value": 106.94805851714317,
+            "unit": "us/iter",
+            "extra": "iterations: 3264\ncpu: 106.9404718137208 us\nthreads: 1"
+          },
+          {
+            "name": "BM_serialization_size/100/50",
+            "value": 116.35213762077133,
+            "unit": "us/iter",
+            "extra": "iterations: 3001\ncpu: 116.34112895701816 us\nthreads: 1"
+          },
+          {
+            "name": "BM_serialization_size/100/75",
+            "value": 116.0086271130503,
+            "unit": "us/iter",
+            "extra": "iterations: 3017\ncpu: 115.99760689426365 us\nthreads: 1"
+          },
+          {
+            "name": "BM_serialization_size/100/100",
+            "value": 121.22153296321245,
+            "unit": "us/iter",
+            "extra": "iterations: 2882\ncpu: 121.21043893129803 us\nthreads: 1"
+          },
+          {
+            "name": "BM_serialization_size/100/150",
+            "value": 117.72339627117678,
+            "unit": "us/iter",
+            "extra": "iterations: 2950\ncpu: 117.71542033898186 us\nthreads: 1"
+          },
+          {
+            "name": "BM_serialization_size/100/200",
+            "value": 117.52245328835083,
+            "unit": "us/iter",
+            "extra": "iterations: 2965\ncpu: 117.51243575041566 us\nthreads: 1"
+          },
+          {
+            "name": "BM_serialization_size/500/3",
+            "value": 1439.6125696724414,
+            "unit": "us/iter",
+            "extra": "iterations: 244\ncpu: 1439.5311844261832 us\nthreads: 1"
+          },
+          {
+            "name": "BM_serialization_size/500/5",
+            "value": 715.8787904562874,
+            "unit": "us/iter",
+            "extra": "iterations: 482\ncpu: 715.8317738589113 us\nthreads: 1"
+          },
+          {
+            "name": "BM_serialization_size/500/10",
+            "value": 487.231347398077,
+            "unit": "us/iter",
+            "extra": "iterations: 711\ncpu: 487.1579451476831 us\nthreads: 1"
+          },
+          {
+            "name": "BM_serialization_size/500/15",
+            "value": 483.80494568247036,
+            "unit": "us/iter",
+            "extra": "iterations: 718\ncpu: 483.7762604456834 us\nthreads: 1"
+          },
+          {
+            "name": "BM_serialization_size/500/20",
+            "value": 506.8560133332977,
+            "unit": "us/iter",
+            "extra": "iterations: 675\ncpu: 506.75070370364966 us\nthreads: 1"
+          },
+          {
+            "name": "BM_serialization_size/500/25",
+            "value": 509.26016081868846,
+            "unit": "us/iter",
+            "extra": "iterations: 684\ncpu: 509.2032953216443 us\nthreads: 1"
+          },
+          {
+            "name": "BM_serialization_size/500/30",
+            "value": 511.52083382365777,
+            "unit": "us/iter",
+            "extra": "iterations: 680\ncpu: 511.47602352936957 us\nthreads: 1"
+          },
+          {
+            "name": "BM_serialization_size/500/50",
+            "value": 547.7184968254185,
+            "unit": "us/iter",
+            "extra": "iterations: 630\ncpu: 547.684139682555 us\nthreads: 1"
+          },
+          {
+            "name": "BM_serialization_size/500/75",
+            "value": 557.2270368590947,
+            "unit": "us/iter",
+            "extra": "iterations: 624\ncpu: 557.1832644230714 us\nthreads: 1"
+          },
+          {
+            "name": "BM_serialization_size/500/100",
+            "value": 567.3500487012966,
+            "unit": "us/iter",
+            "extra": "iterations: 616\ncpu: 567.3215357143467 us\nthreads: 1"
+          },
+          {
+            "name": "BM_serialization_size/500/150",
+            "value": 556.6509079365403,
+            "unit": "us/iter",
+            "extra": "iterations: 630\ncpu: 556.6019666666365 us\nthreads: 1"
+          },
+          {
+            "name": "BM_serialization_size/500/200",
+            "value": 556.8746404495333,
+            "unit": "us/iter",
+            "extra": "iterations: 623\ncpu: 556.8213242375323 us\nthreads: 1"
+          },
+          {
+            "name": "BM_serialization_size/1000/3",
+            "value": 2939.705361344398,
+            "unit": "us/iter",
+            "extra": "iterations: 119\ncpu: 2939.392747899038 us\nthreads: 1"
+          },
+          {
+            "name": "BM_serialization_size/1000/5",
+            "value": 1472.815877636831,
+            "unit": "us/iter",
+            "extra": "iterations: 237\ncpu: 1472.6946033755366 us\nthreads: 1"
+          },
+          {
+            "name": "BM_serialization_size/1000/10",
+            "value": 1013.754162318696,
+            "unit": "us/iter",
+            "extra": "iterations: 345\ncpu: 1013.6952260871151 us\nthreads: 1"
+          },
+          {
+            "name": "BM_serialization_size/1000/15",
+            "value": 994.4715641028293,
+            "unit": "us/iter",
+            "extra": "iterations: 351\ncpu: 994.3451908830307 us\nthreads: 1"
+          },
+          {
+            "name": "BM_serialization_size/1000/20",
+            "value": 1047.5170660661738,
+            "unit": "us/iter",
+            "extra": "iterations: 333\ncpu: 1047.4133213213056 us\nthreads: 1"
+          },
+          {
+            "name": "BM_serialization_size/1000/25",
+            "value": 1029.9107999999785,
+            "unit": "us/iter",
+            "extra": "iterations: 340\ncpu: 1029.8492735293676 us\nthreads: 1"
+          },
+          {
+            "name": "BM_serialization_size/1000/30",
+            "value": 1041.064486567074,
+            "unit": "us/iter",
+            "extra": "iterations: 335\ncpu: 1040.9897074626979 us\nthreads: 1"
+          },
+          {
+            "name": "BM_serialization_size/1000/50",
+            "value": 1123.8241350480996,
+            "unit": "us/iter",
+            "extra": "iterations: 311\ncpu: 1123.7800450161358 us\nthreads: 1"
+          },
+          {
+            "name": "BM_serialization_size/1000/75",
+            "value": 1136.6763594770161,
+            "unit": "us/iter",
+            "extra": "iterations: 306\ncpu: 1136.5454444443253 us\nthreads: 1"
+          },
+          {
+            "name": "BM_serialization_size/1000/100",
+            "value": 1173.9450740740856,
+            "unit": "us/iter",
+            "extra": "iterations: 297\ncpu: 1173.8159259259578 us\nthreads: 1"
+          },
+          {
+            "name": "BM_serialization_size/1000/150",
+            "value": 1158.1302483445509,
+            "unit": "us/iter",
+            "extra": "iterations: 302\ncpu: 1157.9968874171989 us\nthreads: 1"
+          },
+          {
+            "name": "BM_serialization_size/1000/200",
+            "value": 1133.1715709678565,
+            "unit": "us/iter",
+            "extra": "iterations: 310\ncpu: 1133.0430516128702 us\nthreads: 1"
+          },
+          {
+            "name": "BM_serialization_size/5000/3",
+            "value": 14970.644826086715,
+            "unit": "us/iter",
+            "extra": "iterations: 23\ncpu: 14969.639217391117 us\nthreads: 1"
+          },
+          {
+            "name": "BM_serialization_size/5000/5",
+            "value": 7405.698127658592,
+            "unit": "us/iter",
+            "extra": "iterations: 47\ncpu: 7404.89278723423 us\nthreads: 1"
+          },
+          {
+            "name": "BM_serialization_size/5000/10",
+            "value": 5051.542289855707,
+            "unit": "us/iter",
+            "extra": "iterations: 69\ncpu: 5051.288927536395 us\nthreads: 1"
+          },
+          {
+            "name": "BM_serialization_size/5000/15",
+            "value": 4898.4038450700455,
+            "unit": "us/iter",
+            "extra": "iterations: 71\ncpu: 4898.114098591417 us\nthreads: 1"
+          },
+          {
+            "name": "BM_serialization_size/5000/20",
+            "value": 5102.0078405807235,
+            "unit": "us/iter",
+            "extra": "iterations: 69\ncpu: 5101.560275362033 us\nthreads: 1"
+          },
+          {
+            "name": "BM_serialization_size/5000/25",
+            "value": 5018.816914285449,
+            "unit": "us/iter",
+            "extra": "iterations: 70\ncpu: 5018.078257143088 us\nthreads: 1"
+          },
+          {
+            "name": "BM_serialization_size/5000/30",
+            "value": 5094.545144927813,
+            "unit": "us/iter",
+            "extra": "iterations: 69\ncpu: 5094.010956522356 us\nthreads: 1"
+          },
+          {
+            "name": "BM_serialization_size/5000/50",
+            "value": 5428.931718750363,
+            "unit": "us/iter",
+            "extra": "iterations: 64\ncpu: 5428.57046875067 us\nthreads: 1"
+          },
+          {
+            "name": "BM_serialization_size/5000/75",
+            "value": 5477.44620312507,
+            "unit": "us/iter",
+            "extra": "iterations: 64\ncpu: 5476.6846093752265 us\nthreads: 1"
+          },
+          {
+            "name": "BM_serialization_size/5000/100",
+            "value": 5731.850344262534,
+            "unit": "us/iter",
+            "extra": "iterations: 61\ncpu: 5731.499508196528 us\nthreads: 1"
+          },
+          {
+            "name": "BM_serialization_size/5000/150",
+            "value": 5709.090475409271,
+            "unit": "us/iter",
+            "extra": "iterations: 61\ncpu: 5708.51891803263 us\nthreads: 1"
+          },
+          {
+            "name": "BM_serialization_size/5000/200",
+            "value": 5613.349080645534,
+            "unit": "us/iter",
+            "extra": "iterations: 62\ncpu: 5612.954709676849 us\nthreads: 1"
+          },
+          {
+            "name": "BM_deserialization/100/3",
+            "value": 44.610940020561515,
+            "unit": "us/iter",
+            "extra": "iterations: 7786\ncpu: 44.608172103776454 us\nthreads: 1"
+          },
+          {
+            "name": "BM_deserialization/100/5",
+            "value": 24.594463492291517,
+            "unit": "us/iter",
+            "extra": "iterations: 14134\ncpu: 24.592187066647114 us\nthreads: 1"
+          },
+          {
+            "name": "BM_deserialization/100/10",
+            "value": 19.675597797232502,
+            "unit": "us/iter",
+            "extra": "iterations: 17705\ncpu: 19.673673820955955 us\nthreads: 1"
+          },
+          {
+            "name": "BM_deserialization/100/15",
+            "value": 21.222172725614328,
+            "unit": "us/iter",
+            "extra": "iterations: 16477\ncpu: 21.220102749288575 us\nthreads: 1"
+          },
+          {
+            "name": "BM_deserialization/100/20",
+            "value": 20.787546508172575,
+            "unit": "us/iter",
+            "extra": "iterations: 16825\ncpu: 20.78668600297384 us\nthreads: 1"
+          },
+          {
+            "name": "BM_deserialization/100/25",
+            "value": 19.387634028625648,
+            "unit": "us/iter",
+            "extra": "iterations: 18026\ncpu: 19.386981915011827 us\nthreads: 1"
+          },
+          {
+            "name": "BM_deserialization/100/30",
+            "value": 19.272790065969097,
+            "unit": "us/iter",
+            "extra": "iterations: 18039\ncpu: 19.270743888243327 us\nthreads: 1"
+          },
+          {
+            "name": "BM_deserialization/100/50",
+            "value": 16.62958600361169,
+            "unit": "us/iter",
+            "extra": "iterations: 21034\ncpu: 16.628663449651953 us\nthreads: 1"
+          },
+          {
+            "name": "BM_deserialization/100/75",
+            "value": 16.50598296768063,
+            "unit": "us/iter",
+            "extra": "iterations: 21195\ncpu: 16.504222033500014 us\nthreads: 1"
+          },
+          {
+            "name": "BM_deserialization/100/100",
+            "value": 15.167545930736193,
+            "unit": "us/iter",
+            "extra": "iterations: 23100\ncpu: 15.166269177489458 us\nthreads: 1"
+          },
+          {
+            "name": "BM_deserialization/100/150",
+            "value": 14.586662790699364,
+            "unit": "us/iter",
+            "extra": "iterations: 23822\ncpu: 14.586120896648616 us\nthreads: 1"
+          },
+          {
+            "name": "BM_deserialization/100/200",
+            "value": 14.59770179390645,
+            "unit": "us/iter",
+            "extra": "iterations: 23970\ncpu: 14.595816353775538 us\nthreads: 1"
+          },
+          {
+            "name": "BM_deserialization/500/3",
+            "value": 226.31652842377233,
+            "unit": "us/iter",
+            "extra": "iterations: 1548\ncpu: 226.3016149870806 us\nthreads: 1"
+          },
+          {
+            "name": "BM_deserialization/500/5",
+            "value": 122.59843957968887,
+            "unit": "us/iter",
+            "extra": "iterations: 2855\ncpu: 122.59419334500124 us\nthreads: 1"
+          },
+          {
+            "name": "BM_deserialization/500/10",
+            "value": 101.87918389806057,
+            "unit": "us/iter",
+            "extra": "iterations: 3453\ncpu: 101.8753854619207 us\nthreads: 1"
+          },
+          {
+            "name": "BM_deserialization/500/15",
+            "value": 110.41920006363388,
+            "unit": "us/iter",
+            "extra": "iterations: 3144\ncpu: 110.41212022899506 us\nthreads: 1"
+          },
+          {
+            "name": "BM_deserialization/500/20",
+            "value": 101.2829103009199,
+            "unit": "us/iter",
+            "extra": "iterations: 3456\ncpu: 101.2744933449153 us\nthreads: 1"
+          },
+          {
+            "name": "BM_deserialization/500/25",
+            "value": 94.75979935012275,
+            "unit": "us/iter",
+            "extra": "iterations: 3693\ncpu: 94.75496073652066 us\nthreads: 1"
+          },
+          {
+            "name": "BM_deserialization/500/30",
+            "value": 88.93543038616934,
+            "unit": "us/iter",
+            "extra": "iterations: 3936\ncpu: 88.92907520325285 us\nthreads: 1"
+          },
+          {
+            "name": "BM_deserialization/500/50",
+            "value": 78.97075844974432,
+            "unit": "us/iter",
+            "extra": "iterations: 4438\ncpu: 78.96450473185948 us\nthreads: 1"
+          },
+          {
+            "name": "BM_deserialization/500/75",
+            "value": 73.7418424947333,
+            "unit": "us/iter",
+            "extra": "iterations: 4730\ncpu: 73.73579746300362 us\nthreads: 1"
+          },
+          {
+            "name": "BM_deserialization/500/100",
+            "value": 69.97225110132976,
+            "unit": "us/iter",
+            "extra": "iterations: 4994\ncpu: 69.96370664797097 us\nthreads: 1"
+          },
+          {
+            "name": "BM_deserialization/500/150",
+            "value": 67.22695541889726,
+            "unit": "us/iter",
+            "extra": "iterations: 5204\ncpu: 67.22271810146513 us\nthreads: 1"
+          },
+          {
+            "name": "BM_deserialization/500/200",
+            "value": 64.7988446871708,
+            "unit": "us/iter",
+            "extra": "iterations: 5402\ncpu: 64.79422991485268 us\nthreads: 1"
+          },
+          {
+            "name": "BM_deserialization/1000/3",
+            "value": 453.65627958392434,
+            "unit": "us/iter",
+            "extra": "iterations: 769\ncpu: 453.63293628083613 us\nthreads: 1"
+          },
+          {
+            "name": "BM_deserialization/1000/5",
+            "value": 243.77341321156854,
+            "unit": "us/iter",
+            "extra": "iterations: 1423\ncpu: 243.7534427266379 us\nthreads: 1"
+          },
+          {
+            "name": "BM_deserialization/1000/10",
+            "value": 202.2341728323784,
+            "unit": "us/iter",
+            "extra": "iterations: 1730\ncpu: 202.22108034682614 us\nthreads: 1"
+          },
+          {
+            "name": "BM_deserialization/1000/15",
+            "value": 220.11040803509943,
+            "unit": "us/iter",
+            "extra": "iterations: 1593\ncpu: 220.0978562460564 us\nthreads: 1"
+          },
+          {
+            "name": "BM_deserialization/1000/20",
+            "value": 203.28723823358692,
+            "unit": "us/iter",
+            "extra": "iterations: 1721\ncpu: 203.266424753023 us\nthreads: 1"
+          },
+          {
+            "name": "BM_deserialization/1000/25",
+            "value": 188.28020610276891,
+            "unit": "us/iter",
+            "extra": "iterations: 1868\ncpu: 188.25563490363314 us\nthreads: 1"
+          },
+          {
+            "name": "BM_deserialization/1000/30",
+            "value": 178.67643326488064,
+            "unit": "us/iter",
+            "extra": "iterations: 1948\ncpu: 178.66822125256476 us\nthreads: 1"
+          },
+          {
+            "name": "BM_deserialization/1000/50",
+            "value": 155.32965778962756,
+            "unit": "us/iter",
+            "extra": "iterations: 2253\ncpu: 155.32303905902833 us\nthreads: 1"
+          },
+          {
+            "name": "BM_deserialization/1000/75",
+            "value": 146.39352492666788,
+            "unit": "us/iter",
+            "extra": "iterations: 2387\ncpu: 146.37424591537038 us\nthreads: 1"
+          },
+          {
+            "name": "BM_deserialization/1000/100",
+            "value": 139.65978151257542,
+            "unit": "us/iter",
+            "extra": "iterations: 2499\ncpu: 139.6455750300267 us\nthreads: 1"
+          },
+          {
+            "name": "BM_deserialization/1000/150",
+            "value": 131.85343315711089,
+            "unit": "us/iter",
+            "extra": "iterations: 2648\ncpu: 131.8426231117834 us\nthreads: 1"
+          },
+          {
+            "name": "BM_deserialization/1000/200",
+            "value": 126.07403677000951,
+            "unit": "us/iter",
+            "extra": "iterations: 2774\ncpu: 126.06823648160612 us\nthreads: 1"
+          },
+          {
+            "name": "BM_deserialization/5000/3",
+            "value": 2263.721270968187,
+            "unit": "us/iter",
+            "extra": "iterations: 155\ncpu: 2263.3724064513854 us\nthreads: 1"
+          },
+          {
+            "name": "BM_deserialization/5000/5",
+            "value": 1235.5135265015506,
+            "unit": "us/iter",
+            "extra": "iterations: 283\ncpu: 1235.4011519435649 us\nthreads: 1"
+          },
+          {
+            "name": "BM_deserialization/5000/10",
+            "value": 1062.6753993901923,
+            "unit": "us/iter",
+            "extra": "iterations: 328\ncpu: 1062.6073445121233 us\nthreads: 1"
+          },
+          {
+            "name": "BM_deserialization/5000/15",
+            "value": 1187.3541283785323,
+            "unit": "us/iter",
+            "extra": "iterations: 296\ncpu: 1187.2002871622979 us\nthreads: 1"
+          },
+          {
+            "name": "BM_deserialization/5000/20",
+            "value": 1093.3472281251966,
+            "unit": "us/iter",
+            "extra": "iterations: 320\ncpu: 1093.2980562499138 us\nthreads: 1"
+          },
+          {
+            "name": "BM_deserialization/5000/25",
+            "value": 979.2109162009823,
+            "unit": "us/iter",
+            "extra": "iterations: 358\ncpu: 979.1166983239315 us\nthreads: 1"
+          },
+          {
+            "name": "BM_deserialization/5000/30",
+            "value": 942.3965378376838,
+            "unit": "us/iter",
+            "extra": "iterations: 370\ncpu: 942.2969729729249 us\nthreads: 1"
+          },
+          {
+            "name": "BM_deserialization/5000/50",
+            "value": 790.9203909091192,
+            "unit": "us/iter",
+            "extra": "iterations: 440\ncpu: 790.886072727336 us\nthreads: 1"
+          },
+          {
+            "name": "BM_deserialization/5000/75",
+            "value": 742.5382345415484,
+            "unit": "us/iter",
+            "extra": "iterations: 469\ncpu: 742.4655586354042 us\nthreads: 1"
+          },
+          {
+            "name": "BM_deserialization/5000/100",
+            "value": 697.3061357285077,
+            "unit": "us/iter",
+            "extra": "iterations: 501\ncpu: 697.2922315368893 us\nthreads: 1"
+          },
+          {
+            "name": "BM_deserialization/5000/150",
+            "value": 662.8882742857708,
+            "unit": "us/iter",
+            "extra": "iterations: 525\ncpu: 662.8351238095136 us\nthreads: 1"
+          },
+          {
+            "name": "BM_deserialization/5000/200",
+            "value": 629.8342924188934,
+            "unit": "us/iter",
+            "extra": "iterations: 554\ncpu: 629.8055036101493 us\nthreads: 1"
+          },
+          {
+            "name": "BM_read_eager/100/3",
+            "value": 55.80589267738404,
+            "unit": "us/iter",
+            "extra": "iterations: 6159\ncpu: 55.797787140777494 us\nthreads: 1"
+          },
+          {
+            "name": "BM_read_eager/100/32",
+            "value": 28.641922500411606,
+            "unit": "us/iter",
+            "extra": "iterations: 12142\ncpu: 28.639455690991646 us\nthreads: 1"
+          },
+          {
+            "name": "BM_read_eager/500/3",
+            "value": 243.62564455310545,
+            "unit": "us/iter",
+            "extra": "iterations: 1432\ncpu: 243.60645879889108 us\nthreads: 1"
+          },
+          {
+            "name": "BM_read_eager/500/32",
+            "value": 98.38005205404187,
+            "unit": "us/iter",
+            "extra": "iterations: 3554\ncpu: 98.36615897580621 us\nthreads: 1"
+          },
+          {
+            "name": "BM_read_eager/1000/3",
+            "value": 472.72277611940433,
+            "unit": "us/iter",
+            "extra": "iterations: 737\ncpu: 472.6991573948819 us\nthreads: 1"
+          },
+          {
+            "name": "BM_read_eager/1000/32",
+            "value": 186.40955165067123,
+            "unit": "us/iter",
+            "extra": "iterations: 1878\ncpu: 186.39933865816627 us\nthreads: 1"
+          },
+          {
+            "name": "BM_read_eager/5000/3",
+            "value": 2325.8971920530175,
+            "unit": "us/iter",
+            "extra": "iterations: 151\ncpu: 2325.5874701986845 us\nthreads: 1"
+          },
+          {
+            "name": "BM_read_eager/5000/32",
+            "value": 940.7425822101659,
+            "unit": "us/iter",
+            "extra": "iterations: 371\ncpu: 940.7227277627883 us\nthreads: 1"
+          },
+          {
+            "name": "BM_read_eager/10000/3",
+            "value": 4653.0388266667915,
+            "unit": "us/iter",
+            "extra": "iterations: 75\ncpu: 4652.510106667099 us\nthreads: 1"
+          },
+          {
+            "name": "BM_read_eager/10000/32",
+            "value": 1927.139983516744,
+            "unit": "us/iter",
+            "extra": "iterations: 182\ncpu: 1926.9100439559209 us\nthreads: 1"
+          },
+          {
+            "name": "BM_read_view/100/3",
+            "value": 150.34265135249507,
+            "unit": "us/iter",
+            "extra": "iterations: 2329\ncpu: 150.325832975518 us\nthreads: 1"
+          },
+          {
+            "name": "BM_read_view/100/32",
+            "value": 33.22831182586855,
+            "unit": "us/iter",
+            "extra": "iterations: 10291\ncpu: 33.2257040132105 us\nthreads: 1"
+          },
+          {
+            "name": "BM_read_view/500/3",
+            "value": 736.0077157895113,
+            "unit": "us/iter",
+            "extra": "iterations: 475\ncpu: 735.962932631561 us\nthreads: 1"
+          },
+          {
+            "name": "BM_read_view/500/32",
+            "value": 53.10910230721776,
+            "unit": "us/iter",
+            "extra": "iterations: 6588\ncpu: 53.10488266545216 us\nthreads: 1"
+          },
+          {
+            "name": "BM_read_view/1000/3",
+            "value": 1486.3231186441842,
+            "unit": "us/iter",
+            "extra": "iterations: 236\ncpu: 1486.2921864405835 us\nthreads: 1"
+          },
+          {
+            "name": "BM_read_view/1000/32",
+            "value": 83.82887897017837,
+            "unit": "us/iter",
+            "extra": "iterations: 4156\ncpu: 83.8244927815273 us\nthreads: 1"
+          },
+          {
+            "name": "BM_read_view/5000/3",
+            "value": 7467.492063829303,
+            "unit": "us/iter",
+            "extra": "iterations: 47\ncpu: 7465.931595745249 us\nthreads: 1"
+          },
+          {
+            "name": "BM_read_view/5000/32",
+            "value": 283.0823578512747,
+            "unit": "us/iter",
+            "extra": "iterations: 1210\ncpu: 283.06217355374287 us\nthreads: 1"
+          },
+          {
+            "name": "BM_read_view/10000/3",
+            "value": 14969.175478259074,
+            "unit": "us/iter",
+            "extra": "iterations: 23\ncpu: 14968.514130435264 us\nthreads: 1"
+          },
+          {
+            "name": "BM_read_view/10000/32",
+            "value": 544.1927601246488,
+            "unit": "us/iter",
+            "extra": "iterations: 642\ncpu: 544.1435872274735 us\nthreads: 1"
           }
         ]
       }
