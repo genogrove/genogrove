@@ -1430,3 +1430,42 @@ TEST_F(bedfileTest, conversionOfParsedRecords) {
     EXPECT_EQ(entry.to_interval(), gdt::interval(1000, 1999));
     EXPECT_EQ(entry.to_coordinate(), gdt::genomic_coordinate('.', 1000, 1999));
 }
+
+TEST_F(bedfileTest, extraFieldsAreColumnsFourAndUpAsInTheFile) {
+    gio::bed_entry entry;
+
+    gio::bed_reader bed3(bed3_path);
+    EXPECT_EQ(bed3.extra_fields(), "");  // before the first read
+    ASSERT_TRUE(bed3.read_next(entry));
+    EXPECT_EQ(bed3.extra_fields(), "");
+
+    gio::bed_reader bed6(bed6_path);
+    ASSERT_TRUE(bed6.read_next(entry));
+    EXPECT_EQ(bed6.extra_fields(), "feature1\t500\t+");
+
+    gio::bed_reader bed12(bed12_path);
+    ASSERT_TRUE(bed12.read_next(entry));
+    EXPECT_EQ(bed12.extra_fields(), "item1\t100\t+\t1200\t1800\t255,0,0\t2\t400,400\t0,600");
+}
+
+TEST(bedReaderExtraFields, followTheRecordThatWasReturned) {
+    // BED6, then BED3, then a line that is rejected after column 3.
+    const fs::path path = fs::temp_directory_path() / "genogrove_extra_fields.bed";
+    std::ofstream(path) << "chr1\t10\t20\tlong_name\t7\t-\nchr1\t30\t40\nchr1\t50\t60\tx\tBAD\n";
+
+    std::vector<std::string> seen;
+    gio::bed_reader reader(path, {.skip_invalid_lines = true, .region = {}});
+    for (const auto& entry : reader) {
+        seen.push_back(entry.chrom + ":" + std::string(reader.extra_fields()));
+    }
+    EXPECT_EQ(seen, (std::vector<std::string>{"chr1:long_name\t7\t-", "chr1:"}));
+    EXPECT_EQ(reader.extra_fields(), "");  // not the text of the rejected line
+
+    gio::bed_reader source(path);
+    gio::bed_entry entry;
+    ASSERT_TRUE(source.read_next(entry));
+    gio::bed_reader target(std::move(source));
+    EXPECT_EQ(target.extra_fields(), "long_name\t7\t-");
+    EXPECT_NO_THROW((void)source.extra_fields());  // NOLINT(bugprone-use-after-move)
+    fs::remove(path);
+}

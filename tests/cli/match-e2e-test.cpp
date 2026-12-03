@@ -249,6 +249,9 @@ TEST_F(CLIMatchE2ETest, AUserChainOnABedIndex) {
 
     EXPECT_EQ(match(bed12("r", '.', {{100, 500}, {600, 900}})), "r\tc1\tfull\t2/2\n");
     EXPECT_EQ(match(bed12("r", '.', {{600, 900}})), "r\tc1\tcontained\t1/1\n");
+    // The strand of the chain is that of its first member, geneA (+).
+    EXPECT_EQ(match(bed12("r", '+', {{100, 500}, {600, 900}})), "r\tc1\tfull\t2/2\n");
+    EXPECT_EQ(match(bed12("r", '-', {{100, 500}, {600, 900}})), "");
 }
 
 TEST_F(CLIMatchE2ETest, WritesToAnOutputFile) {
