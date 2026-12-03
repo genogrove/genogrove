@@ -15,12 +15,13 @@ namespace genogrove::io {
     /// Payload type tag stored in the .gg header so a reader can dispatch
     /// to the correct grove instantiation.
     enum class gg_payload_type : uint8_t {
-        BED = 0x01,
-        // 0x02 was the flat GFF index (one key per line) and 0x03 the linked
-        // model with the attributes as a list of pairs. They have the same
-        // stream types as 0x04, so only this tag tells them apart;
-        // gg_header::read() rejects them.
+        // 0x01 was the BED index with a bed_entry for each record. 0x02 was the
+        // flat GFF index (one key per line) and 0x03 the linked model with the
+        // attributes as a list of pairs; they have the same stream types as
+        // 0x04, so only this tag tells them apart. gg_header::read() rejects
+        // all three.
         GFF = 0x04,  ///< linked GFF/GTF model, attributes as one block (gff_attributes)
+        BED = 0x05,  ///< chrom, start, end, and columns 4 and up as one text
     };
 
     /// On-disk header for a serialised grove (.gg file).

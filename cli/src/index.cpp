@@ -141,7 +141,7 @@ void index::execute(const cxxopts::ParseResult& args) {
     // input row aborts before the output is opened, leaving any pre-existing
     // .gg at outputfile intact.
     if(filetype == gio::filetype::BED) {
-        ggs::grove<gdt::interval, gio::bed_entry, std::string> grove(order);
+        ggs::grove<gdt::interval, handlers::bed::bed_record, std::string> grove(order);
 
         // Only build the name->key map when --links was requested. Without
         // --links the map is null and grove_insert pays no extra cost.

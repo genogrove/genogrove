@@ -555,7 +555,7 @@ void intersect::execute(const cxxopts::ParseResult& args) {
         const auto dir = parse_direction(args["direction"].as<std::string>());
 
         if(header.payload_type == gio::gg_payload_type::BED) {
-            query_index<gio::bed_entry>(index_path, in, in_place, data_offset,
+            query_index<handlers::bed::bed_record>(index_path, in, in_place, data_offset,
                                         queryfile, query_filetype, *outputStream,
                                         handlers::bed::print_bed_result, mode, max_hops, dir);
         } else {  // GFF — gg_header::read() rejects any other value
@@ -569,7 +569,7 @@ void intersect::execute(const cxxopts::ParseResult& args) {
             std::get<0>(gio::filetype_detector::detect_filetype(targetfile));
 
         if(target_filetype == gio::filetype::BED) {
-            ggs::grove<gdt::interval, gio::bed_entry, std::string> grove(k);
+            ggs::grove<gdt::interval, handlers::bed::bed_record, std::string> grove(k);
             handlers::bed::grove_insert(grove, targetfile);
             run_intersect(grove, queryfile, query_filetype, *outputStream,
                           handlers::bed::print_bed_result, mode);

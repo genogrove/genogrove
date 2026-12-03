@@ -350,7 +350,9 @@ namespace genogrove::io {
             line_num = line_source.current_line();
             if (!line_opt) return false;  // EOF / end of region
 
-            if (parse_line(*line_opt, entry)) return true;
+            line = std::move(*line_opt);
+            extra_pos = line.size();  // no extra fields until parse_line finds column 4
+            if (parse_line(line, entry)) return true;
             // Invalid line: error_message already set by parse_line.
             if (options.skip_invalid_lines) continue;
             throw std::runtime_error(error_message);
@@ -405,6 +407,7 @@ namespace genogrove::io {
             entry.chrom = std::string(*chrom_f);
             entry.start = start_num;
             entry.end = end_num;
+            extra_pos = fpos;
 
             // Parse optional BED fields (BED4 through BED12)
             if (!parse_optional_fields(line_sv, fpos, entry, start_num, end_num)) {

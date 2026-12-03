@@ -5,6 +5,7 @@
 
 #include <subcalls/match.hpp>
 #include <output_file.hpp>
+#include <handlers/bed.hpp>
 #include <handlers/gff.hpp>
 #include <handlers/queryable.hpp>
 
@@ -35,8 +36,12 @@ namespace gio = genogrove::io;
 
 namespace {
 
-[[nodiscard]] const std::string& seqid_of(const gio::bed_entry& record) { return record.chrom; }
+using handlers::bed::bed_record;
+
+[[nodiscard]] const std::string& seqid_of(const bed_record& record) { return record.chrom; }
 [[nodiscard]] const std::string& seqid_of(const gio::gff_entry& record) { return record.seqid; }
+[[nodiscard]] std::optional<char> strand_of(const bed_record& record) { return record.strand(); }
+[[nodiscard]] std::optional<char> strand_of(const gio::gff_entry& record) { return record.strand; }
 
 // One line of the query file: an ordered chain of intervals.
 struct query_chain {
@@ -144,7 +149,7 @@ void report(const query_chain& query, std::string_view chain_id,
             const std::vector<key_ptr>& members, const match_rule& rule,
             subcalls::row_writer& rows) {
     const auto stranded = [](std::optional<char> strand) { return strand == '+' || strand == '-'; };
-    const std::optional<char> strand = members.front()->get_data().strand;
+    const std::optional<char> strand = strand_of(members.front()->get_data());
     if (stranded(query.strand) && stranded(strand) && query.strand != strand) {
         return;
     }
@@ -311,7 +316,7 @@ void match::execute(const cxxopts::ParseResult& args) {
     }
     const auto header = gio::gg_header::read(in);
     if(header.payload_type == gio::gg_payload_type::BED) {
-        match_index<gio::bed_entry>(index_path, in, in_place, queryfile, rule, *out);
+        match_index<bed_record>(index_path, in, in_place, queryfile, rule, *out);
     } else { // GFF: gg_header::read() rejects any other value
         match_index<gio::gff_entry>(index_path, in, in_place, queryfile, rule, *out);
     }

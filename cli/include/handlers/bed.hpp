@@ -6,6 +6,8 @@
 #ifndef GENOGROVE_CLI_HANDLERS_BED_HPP
 #define GENOGROVE_CLI_HANDLERS_BED_HPP
 
+#include <iosfwd>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <unordered_map>
@@ -22,8 +24,27 @@ namespace gdt = genogrove::data_type;
 namespace ggs = genogrove::structure;
 namespace gio = genogrove::io;
 
-// BED links match on column 4 (bed_entry::name). See handlers/name_map.hpp.
-using name_to_key_map = handlers::name_to_key_map<gio::bed_entry>;
+// The payload of one BED record in an index. Columns 4 and up stay one text, so
+// a BED3 record costs one empty string and not the six optionals of bed_entry.
+struct bed_record {
+    std::string chrom;
+    size_t start = 0;  // 0-based
+    size_t end = 0;    // exclusive
+    std::string rest;  // columns 4 and up as they are in the file; empty for BED3
+
+    // Column 4; empty when the record has none.
+    [[nodiscard]] std::string_view name() const {
+        return std::string_view(rest).substr(0, rest.find('\t'));
+    }
+    // Column 6; no value when the record has none.
+    [[nodiscard]] std::optional<char> strand() const;
+
+    void serialize(std::ostream& os) const;
+    [[nodiscard]] static bed_record deserialize(std::istream& is);
+};
+
+// BED links match on column 4 (bed_record::name). See handlers/name_map.hpp.
+using name_to_key_map = handlers::name_to_key_map<bed_record>;
 
 // Insert BED file entries into a grove. When sorted is true, entries are
 // inserted via the sorted-append fast path — the caller asserts the file is
@@ -35,7 +56,7 @@ using name_to_key_map = handlers::name_to_key_map<gio::bed_entry>;
 // duplicate name across two records throws `std::runtime_error`, since
 // `--links` requires every reachable name to resolve to exactly one interval.
 void grove_insert(
-    ggs::grove<gdt::interval, gio::bed_entry, std::string>& grove,
+    ggs::grove<gdt::interval, bed_record, std::string>& grove,
     const std::string& filepath,
     bool sorted = false,
     name_to_key_map* name_map = nullptr
@@ -57,7 +78,7 @@ void iterate_query(const std::string& queryfile, F&& cb) {
 // the caller can embed it in a wider row — see the --hops output in
 // run_intersect). The output format tracks the target payload type,
 // independent of the query type.
-inline void print_bed_result(std::string& row, const gio::bed_entry& payload) {
+inline void print_bed_result(std::string& row, const bed_record& payload) {
     row += payload.chrom;
     row += '\t';
     row += std::to_string(payload.start);

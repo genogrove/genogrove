@@ -1430,3 +1430,20 @@ TEST_F(bedfileTest, conversionOfParsedRecords) {
     EXPECT_EQ(entry.to_interval(), gdt::interval(1000, 1999));
     EXPECT_EQ(entry.to_coordinate(), gdt::genomic_coordinate('.', 1000, 1999));
 }
+
+TEST_F(bedfileTest, extraFieldsAreColumnsFourAndUpAsInTheFile) {
+    gio::bed_entry entry;
+
+    gio::bed_reader bed3(bed3_path);
+    EXPECT_EQ(bed3.extra_fields(), "");  // before the first read
+    ASSERT_TRUE(bed3.read_next(entry));
+    EXPECT_EQ(bed3.extra_fields(), "");
+
+    gio::bed_reader bed6(bed6_path);
+    ASSERT_TRUE(bed6.read_next(entry));
+    EXPECT_EQ(bed6.extra_fields(), "feature1\t500\t+");
+
+    gio::bed_reader bed12(bed12_path);
+    ASSERT_TRUE(bed12.read_next(entry));
+    EXPECT_EQ(bed12.extra_fields(), "item1\t100\t+\t1200\t1800\t255,0,0\t2\t400,400\t0,600");
+}

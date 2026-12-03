@@ -151,6 +151,11 @@ namespace genogrove::io {
         [[nodiscard]] bool has_next() override;
         [[nodiscard]] std::string get_error_message() const override;
         [[nodiscard]] size_t get_current_line() const override;
+        /// Columns 4 and up of the record of the last read_next(), as they are in
+        /// the file (tab-separated); empty for BED3. Valid until the next read.
+        [[nodiscard]] std::string_view extra_fields() const {
+            return std::string_view(line).substr(extra_pos);
+        }
         ~bed_reader() override = default;
 
     private:
@@ -158,6 +163,8 @@ namespace genogrove::io {
         size_t line_num;
         std::string error_message;
         bed_reader_options options;
+        std::string line;       // the line of the last read_next()
+        size_t extra_pos = 0;   // where column 4 starts in `line`
 
         // Helper functions for parsing BED fields
         bool parse_score(bed_entry& entry, std::string_view score_str);
