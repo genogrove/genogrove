@@ -152,8 +152,9 @@ TEST_F(CLIIntersectTest, GroveIntersectNoOverlaps) {
     ggs::grove<gdt::interval, handlers::bed::bed_record, std::string> grove(3);
 
     // Insert an interval that won't overlap with any query entries
-    const handlers::bed::bed_record record{"chr3", ""};
-    grove.insert_data(record.chrom, gdt::interval(10000, 19999), record);
+    const handlers::bed::bed_record record{
+        handlers::bed::chrom_registry::instance().intern("chr3"), ""};
+    grove.insert_data("chr3", gdt::interval(10000, 19999), record);
 
     std::ostringstream output;
     bed_intersect(grove, query_path.string(), output);

@@ -29,6 +29,12 @@ namespace gio = genogrove::io;
 
 using bed_grove = ggs::grove<gdt::interval, handlers::bed::bed_record, std::string>;
 
+// The rest of a BED index after its header: the chromosome names, then the grove.
+bed_grove read_bed_grove(std::istream& in) {
+    (void)handlers::bed::chrom_registry::deserialize(in);
+    return bed_grove::deserialize(in);
+}
+
 // ==========================================
 // Test Fixture
 // ==========================================
@@ -79,14 +85,14 @@ TEST_F(CLIIndexE2ETest, IndexProducesDeserializableGrove) {
     ASSERT_TRUE(in.is_open());
     const auto header = gio::gg_header::read(in);
     EXPECT_EQ(header.payload_type, gio::gg_payload_type::BED);
-    auto grove = bed_grove::deserialize(in);
+    auto grove = read_bed_grove(in);
     EXPECT_EQ(grove.indexed_vertex_count(), 3u);
 
     // chr1 100-500 is stored as the closed interval [100, 499]; a query at 150
     // must return it with the original BED payload intact.
     auto hits = grove.intersect(gdt::interval(150, 150), "chr1");
     ASSERT_EQ(hits.get_keys().size(), 1u);
-    EXPECT_EQ(hits.get_keys()[0]->get_data().chrom, "chr1");
+    EXPECT_EQ(hits.get_keys()[0]->get_data().chrom(), "chr1");
     EXPECT_EQ(hits.get_keys()[0]->get_value().get_start(), 100u);
     EXPECT_EQ(hits.get_keys()[0]->get_value().get_end(), 499u);
 }
@@ -108,7 +114,7 @@ TEST_F(CLIIndexE2ETest, IndexKeepsTheExtraColumnsOfBedRecords) {
     std::ifstream in(tmp_output, std::ios::binary);
     ASSERT_TRUE(in.is_open());
     ASSERT_EQ(gio::gg_header::read(in).payload_type, gio::gg_payload_type::BED);
-    auto grove = bed_grove::deserialize(in);
+    auto grove = read_bed_grove(in);
     const auto record_at = [&grove](std::size_t position) {
         const auto hits = grove.intersect(gdt::interval(position, position), "chr1");
         EXPECT_EQ(hits.get_keys().size(), 1u);
@@ -220,7 +226,7 @@ TEST_F(CLIIndexE2ETest, IndexSortedFlagProducesSameRecordCount) {
 
     std::ifstream in(tmp_output, std::ios::binary);
     (void)gio::gg_header::read(in);
-    auto grove = bed_grove::deserialize(in);
+    auto grove = read_bed_grove(in);
     EXPECT_EQ(grove.indexed_vertex_count(), 3u);
 }
 
@@ -430,7 +436,7 @@ TEST_F(CLIIndexE2ETest, IndexWithLinksAddsGraphEdges) {
     std::ifstream in(tmp_links_output, std::ios::binary);
     ASSERT_TRUE(in.is_open());
     (void)gio::gg_header::read(in);
-    auto grove = bed_grove::deserialize(in);
+    auto grove = read_bed_grove(in);
 
     // Resolve the three named records by querying their intervals.
     // geneA: chr1 100-500 -> [100,499]; geneB: chr1 600-900 -> [600,899];
@@ -473,7 +479,7 @@ TEST_F(CLIIndexE2ETest, IndexWithLinksAttachesEdgeMetadata) {
     std::ifstream in(tmp_links_output, std::ios::binary);
     ASSERT_TRUE(in.is_open());
     (void)gio::gg_header::read(in);
-    auto grove = bed_grove::deserialize(in);
+    auto grove = read_bed_grove(in);
 
     auto a_hits = grove.intersect(gdt::interval(300, 300), "chr1");
     auto b_hits = grove.intersect(gdt::interval(700, 700), "chr1");
@@ -510,7 +516,7 @@ TEST_F(CLIIndexE2ETest, IndexWithLinksSamePairDifferentMetadataKeepsBoth) {
     std::ifstream in(tmp_links_output, std::ios::binary);
     ASSERT_TRUE(in.is_open());
     (void)gio::gg_header::read(in);
-    auto grove = bed_grove::deserialize(in);
+    auto grove = read_bed_grove(in);
 
     auto a_hits = grove.intersect(gdt::interval(300, 300), "chr1");
     ASSERT_EQ(a_hits.get_keys().size(), 1u);
@@ -574,7 +580,7 @@ TEST_F(CLIIndexE2ETest, IndexWithLinksDeduplicatesRepeatedEdges) {
     std::ifstream in(tmp_links_output, std::ios::binary);
     ASSERT_TRUE(in.is_open());
     (void)gio::gg_header::read(in);
-    auto grove = bed_grove::deserialize(in);
+    auto grove = read_bed_grove(in);
 
     auto a_hits = grove.intersect(gdt::interval(300, 300), "chr1");
     ASSERT_EQ(a_hits.get_keys().size(), 1u);
@@ -755,7 +761,7 @@ TEST_F(CLIIndexE2ETest, IndexWithLinksSkipsUnnamedBedRecords) {
     std::ifstream in(tmp_links_output, std::ios::binary);
     ASSERT_TRUE(in.is_open());
     (void)gio::gg_header::read(in);
-    auto grove = bed_grove::deserialize(in);
+    auto grove = read_bed_grove(in);
 
     auto a_hits = grove.intersect(gdt::interval(300, 300), "chr1");
     auto unnamed_hits = grove.intersect(gdt::interval(700, 700), "chr1");
@@ -808,7 +814,7 @@ TEST_F(CLIIndexE2ETest, DefaultOrderGivesTheRowsOfOrderThree) {
     std::ifstream in(default_index, std::ios::binary);
     ASSERT_TRUE(in.is_open());
     ASSERT_EQ(gio::gg_header::read(in).payload_type, gio::gg_payload_type::BED);
-    EXPECT_EQ(bed_grove::deserialize(in).get_order(), 64);
+    EXPECT_EQ(read_bed_grove(in).get_order(), 64);
 
     const std::string isec = "isec -q \"" + query.string() + "\" ";
     const auto expected = run_command(cli(isec + "-k 3 -t \"" + target.string() + "\""));

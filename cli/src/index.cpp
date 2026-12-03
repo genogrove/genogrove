@@ -37,6 +37,9 @@ void write_index(grove_t& grove, const std::string& outputfile,
                  gio::gg_payload_type payload_type) {
     atomic_output_file output(outputfile, std::ios::binary);
     gio::gg_header::current(payload_type).write(output.stream());
+    if(payload_type == gio::gg_payload_type::BED) {
+        handlers::bed::chrom_registry::instance().serialize(output.stream());
+    }
     grove.serialize(output.stream());
     output.commit();
 }

@@ -6,6 +6,7 @@
 #include <handlers/bed.hpp>
 
 #include <genogrove/data_type/serialization_traits.hpp>
+#include <genogrove/utility/le_io.hpp>
 #include <genogrove/utility/tokenizer.hpp>
 
 namespace handlers {
@@ -23,13 +24,13 @@ std::optional<char> bed_record::strand() const {
 }
 
 void bed_record::serialize(std::ostream& os) const {
-    gdt::serializer<std::string>::write(os, chrom);
+    ggu::write_le(os, chrom_id);
     gdt::serializer<std::string>::write(os, rest);
 }
 
 bed_record bed_record::deserialize(std::istream& is) {
     bed_record record;
-    record.chrom = gdt::serializer<std::string>::read(is);
+    ggu::read_le(is, record.chrom_id);
     record.rest = gdt::serializer<std::string>::read(is);
     return record;
 }
@@ -42,9 +43,16 @@ void grove_insert(
 ) {
     gio::bed_reader reader(filepath);
 
+    // Records of one chromosome come in runs: ask the registry only at a change.
+    std::string last_chrom;
+    uint32_t chrom_id = 0;
     for (const auto& entry : reader) {
         gdt::interval iv = entry.to_interval();
-        bed_record record{entry.chrom, std::string(reader.extra_fields())};
+        if (last_chrom.empty() || entry.chrom != last_chrom) {
+            last_chrom = entry.chrom;
+            chrom_id = chrom_registry::instance().intern(entry.chrom);
+        }
+        bed_record record{chrom_id, std::string(reader.extra_fields())};
         gdt::key<gdt::interval, bed_record>* key_ptr = sorted
             ? grove.insert_data(entry.chrom, iv, std::move(record), ggs::sorted)
             : grove.insert_data(entry.chrom, iv, std::move(record));
