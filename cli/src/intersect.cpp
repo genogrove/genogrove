@@ -42,6 +42,11 @@ bool is_gff_or_gtf(gio::filetype t) {
     return t == gio::filetype::GFF || t == gio::filetype::GTF;
 }
 
+// A print callback gets the key: a BED row reads its coordinates from the interval.
+void print_gff_key(std::string& row, const gdt::key<gdt::interval, gio::gff_entry>& key) {
+    handlers::gff::print_gff_result(row, key.get_data());
+}
+
 // Which graph edges --hops follows from each overlapping interval.
 enum class direction { out, in, both };
 
@@ -219,11 +224,11 @@ void print_with_chains(grove_t& grove, const std::vector<key_ptr>& hits,
             continue;
         }
         std::string& row = rows.row();
-        print(row, hits[i]->get_data());
+        print(row, *hits[i]);
         rows.end_row();
         for (const auto& chain : chains[i]) {
             for (std::size_t n = 0; n < chain.members.size(); ++n) {
-                print(row, chain.members[n]->get_data());
+                print(row, *chain.members[n]);
                 row += '\t';
                 row += chain.id;
                 row += '\t';
@@ -301,7 +306,7 @@ void run_intersect(grove_t& grove, const std::string& queryfile,
         std::string& row = rows.row();
         if (max_hops == 0) {
             for (auto* key : keys) {
-                print(row, key->get_data());
+                print(row, *key);
                 rows.end_row();
             }
             return;
@@ -309,14 +314,14 @@ void run_intersect(grove_t& grove, const std::string& queryfile,
         const auto reached = walk_edges(grove, keys, max_hops, dir);
         auto r = reached.begin();
         for (std::size_t i = 0; i < keys.size(); ++i) {
-            print(row, keys[i]->get_data());
+            print(row, *keys[i]);
             rows.end_row();
             for (; r != reached.end() && r->seed == i; ++r) {
                 append_query(row);
                 row += '\t';
-                print(row, keys[i]->get_data());
+                print(row, *keys[i]);
                 row += '\t';
-                print(row, r->key->get_data());
+                print(row, *r->key);
                 row += '\t';
                 row += std::to_string(r->hops);
                 rows.end_row();
@@ -561,7 +566,7 @@ void intersect::execute(const cxxopts::ParseResult& args) {
         } else {  // GFF — gg_header::read() rejects any other value
             query_index<gio::gff_entry>(index_path, in, in_place, data_offset,
                                         queryfile, query_filetype, *outputStream,
-                                        handlers::gff::print_gff_result, mode, max_hops, dir);
+                                        print_gff_key, mode, max_hops, dir);
         }
     } else {
         const std::string targetfile = args["targetfile"].as<std::string>();
@@ -577,7 +582,7 @@ void intersect::execute(const cxxopts::ParseResult& args) {
             ggs::grove<gdt::interval, gio::gff_entry, std::string> grove(k);
             handlers::gff::grove_insert(grove, targetfile);
             run_intersect(grove, queryfile, query_filetype, *outputStream,
-                          handlers::gff::print_gff_result, mode);
+                          print_gff_key, mode);
         } else {
             throw std::runtime_error(
                 "Error: unsupported target format (only BED, GFF, and GTF are supported)");

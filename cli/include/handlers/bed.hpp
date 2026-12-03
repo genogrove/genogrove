@@ -25,11 +25,10 @@ namespace ggs = genogrove::structure;
 namespace gio = genogrove::io;
 
 // The payload of one BED record in an index. A BED3 record costs one empty
-// string, not the six optionals of bed_entry.
+// string, not the six optionals of bed_entry. Start and end are in the key
+// interval only.
 struct bed_record {
     std::string chrom;
-    size_t start = 0;  // 0-based
-    size_t end = 0;    // exclusive
     std::string rest;  // columns 4 and up as they are in the file; empty for BED3
 
     // Column 4; empty when the record has none.
@@ -78,12 +77,12 @@ void iterate_query(const std::string& queryfile, F&& cb) {
 // the caller can embed it in a wider row — see the --hops output in
 // run_intersect). The output format tracks the target payload type,
 // independent of the query type.
-inline void print_bed_result(std::string& row, const bed_record& payload) {
-    row += payload.chrom;
+inline void print_bed_result(std::string& row, const gdt::key<gdt::interval, bed_record>& key) {
+    row += key.get_data().chrom;
     row += '\t';
-    row += std::to_string(payload.start);
+    row += std::to_string(key.get_value().get_start());
     row += '\t';
-    row += std::to_string(payload.end);
+    row += std::to_string(key.get_value().get_end() + 1);  // BED end is exclusive
 }
 
 } // namespace bed

@@ -37,7 +37,7 @@ void bed_intersect(grove_t& grove, const std::string& queryfile, std::ostream& o
         auto results = grove.intersect(iv, index);  // bind: get_keys() refs into it
         for (auto* result : results.get_keys()) {
             std::string row;
-            handlers::bed::print_bed_result(row, result->get_data());
+            handlers::bed::print_bed_result(row, *result);
             out << row << '\n';
         }
     });
@@ -152,8 +152,8 @@ TEST_F(CLIIntersectTest, GroveIntersectNoOverlaps) {
     ggs::grove<gdt::interval, handlers::bed::bed_record, std::string> grove(3);
 
     // Insert an interval that won't overlap with any query entries
-    const handlers::bed::bed_record record{"chr3", 10000, 20000, ""};
-    grove.insert_data(record.chrom, gdt::interval(record.start, record.end - 1), record);
+    const handlers::bed::bed_record record{"chr3", ""};
+    grove.insert_data(record.chrom, gdt::interval(10000, 19999), record);
 
     std::ostringstream output;
     bed_intersect(grove, query_path.string(), output);
