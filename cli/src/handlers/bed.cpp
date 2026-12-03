@@ -6,7 +6,6 @@
 #include <handlers/bed.hpp>
 
 #include <genogrove/data_type/serialization_traits.hpp>
-#include <genogrove/utility/le_io.hpp>
 #include <genogrove/utility/tokenizer.hpp>
 
 namespace handlers {
@@ -25,16 +24,12 @@ std::optional<char> bed_record::strand() const {
 
 void bed_record::serialize(std::ostream& os) const {
     gdt::serializer<std::string>::write(os, chrom);
-    ggu::write_size(os, start);
-    ggu::write_size(os, end);
     gdt::serializer<std::string>::write(os, rest);
 }
 
 bed_record bed_record::deserialize(std::istream& is) {
     bed_record record;
     record.chrom = gdt::serializer<std::string>::read(is);
-    ggu::read_size(is, record.start);
-    ggu::read_size(is, record.end);
     record.rest = gdt::serializer<std::string>::read(is);
     return record;
 }
@@ -49,7 +44,7 @@ void grove_insert(
 
     for (const auto& entry : reader) {
         gdt::interval iv = entry.to_interval();
-        bed_record record{entry.chrom, entry.start, entry.end, std::string(reader.extra_fields())};
+        bed_record record{entry.chrom, std::string(reader.extra_fields())};
         gdt::key<gdt::interval, bed_record>* key_ptr = sorted
             ? grove.insert_data(entry.chrom, iv, std::move(record), ggs::sorted)
             : grove.insert_data(entry.chrom, iv, std::move(record));

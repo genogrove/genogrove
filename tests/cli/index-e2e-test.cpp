@@ -87,8 +87,8 @@ TEST_F(CLIIndexE2ETest, IndexProducesDeserializableGrove) {
     auto hits = grove.intersect(gdt::interval(150, 150), "chr1");
     ASSERT_EQ(hits.get_keys().size(), 1u);
     EXPECT_EQ(hits.get_keys()[0]->get_data().chrom, "chr1");
-    EXPECT_EQ(hits.get_keys()[0]->get_data().start, 100u);
-    EXPECT_EQ(hits.get_keys()[0]->get_data().end, 500u);
+    EXPECT_EQ(hits.get_keys()[0]->get_value().get_start(), 100u);
+    EXPECT_EQ(hits.get_keys()[0]->get_value().get_end(), 499u);
 }
 
 // ==========================================
@@ -126,8 +126,6 @@ TEST_F(CLIIndexE2ETest, IndexKeepsTheExtraColumnsOfBedRecords) {
     EXPECT_EQ(bed6.strand(), '+');
 
     const auto bed12 = record_at(2100);
-    EXPECT_EQ(bed12.start, 2000u);
-    EXPECT_EQ(bed12.end, 2500u);
     EXPECT_EQ(bed12.rest, bed12_rest);
     EXPECT_EQ(bed12.strand(), '-');
 

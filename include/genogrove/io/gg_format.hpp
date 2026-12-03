@@ -21,8 +21,8 @@ namespace genogrove::io {
         // 0x04, so only this tag tells them apart. gg_header::read() rejects
         // all three.
         GFF = 0x04,  ///< linked GFF/GTF model, attributes as one block (gff_attributes)
-        /// chrom, start, end, and columns 4 and up as one text. This is the
-        /// payload type of the CLI (handlers::bed::bed_record), not gio::bed_entry.
+        /// chrom, and columns 4 and up as one text. This is the payload type
+        /// of the CLI (handlers::bed::bed_record), not gio::bed_entry.
         BED = 0x05,
     };
 
