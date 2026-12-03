@@ -94,7 +94,7 @@ namespace genogrove::io {
         }
 
         const uint8_t pt = static_cast<uint8_t>(buf[9]);
-        if((pt >= 0x01 && pt <= 0x03) || pt == 0x05) {
+        if(pt >= 0x01 && pt <= 0x03) {
             throw std::runtime_error(
                 "gg_header::read: this .gg file is an index of an older layout (payload type " +
                 std::to_string(static_cast<unsigned>(pt)) +

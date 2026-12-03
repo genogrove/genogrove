@@ -84,15 +84,14 @@ TEST(GgHeader, roundTripGff) {
 }
 
 TEST(GgHeader, rejectsRetiredPayloadTypes) {
-    // 0x01 (BED index with a bed_entry for each record), 0x02 (flat GFF index),
-    // 0x03 (attributes as a list of pairs) and 0x05 (BED index with start and
-    // end in the payload): only this tag can stop a reader from misreading
-    // such a file.
+    // 0x01 (BED index with a bed_entry for each record), 0x02 (flat GFF index)
+    // and 0x03 (attributes as a list of pairs): only this tag can stop a reader
+    // from misreading such a file.
     std::stringstream ss(std::ios::in | std::ios::out | std::ios::binary);
     gio::gg_header::current(gio::gg_payload_type::GFF).write(ss);
     std::string bytes = ss.str();
     ASSERT_EQ(static_cast<unsigned char>(bytes[9]), 0x04);
-    for (const char retired : {char{0x01}, char{0x02}, char{0x03}, char{0x05}}) {
+    for (const char retired : {char{0x01}, char{0x02}, char{0x03}}) {
         bytes[9] = retired;
         std::stringstream old(bytes, std::ios::in | std::ios::binary);
         try {
