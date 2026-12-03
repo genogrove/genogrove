@@ -334,6 +334,7 @@ namespace genogrove::io {
     bool bed_reader::read_next(bed_entry& entry) {
         while (true) {
             error_message.clear();
+            extra_pos = std::string::npos;  // no extra fields unless a record is returned
             // A BGZF/tabix I/O error throws from the fetch; record it in
             // error_message before it propagates so a caller that catches the
             // exception and calls get_error_message() sees it (matching bam/vcf).
@@ -350,9 +351,8 @@ namespace genogrove::io {
             line_num = line_source.current_line();
             if (!line_opt) return false;  // EOF / end of region
 
-            line = std::move(*line_opt);
-            extra_pos = line.size();  // no extra fields until parse_line finds column 4
-            if (parse_line(line, entry)) return true;
+            last_line = std::move(*line_opt);
+            if (parse_line(last_line, entry)) return true;
             // Invalid line: error_message already set by parse_line.
             if (options.skip_invalid_lines) continue;
             throw std::runtime_error(error_message);
@@ -407,13 +407,14 @@ namespace genogrove::io {
             entry.chrom = std::string(*chrom_f);
             entry.start = start_num;
             entry.end = end_num;
-            extra_pos = fpos;
+            const size_t extra_start = fpos;
 
             // Parse optional BED fields (BED4 through BED12)
             if (!parse_optional_fields(line_sv, fpos, entry, start_num, end_num)) {
                 return false;  // error_message already set by parse_* helper
             }
 
+            extra_pos = extra_start;  // an offset into last_line, the only argument
             return true;
         } catch (const std::runtime_error&) {
             throw;  // propagate infrastructure errors, as before

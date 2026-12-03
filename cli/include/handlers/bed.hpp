@@ -24,8 +24,8 @@ namespace gdt = genogrove::data_type;
 namespace ggs = genogrove::structure;
 namespace gio = genogrove::io;
 
-// The payload of one BED record in an index. Columns 4 and up stay one text, so
-// a BED3 record costs one empty string and not the six optionals of bed_entry.
+// The payload of one BED record in an index. A BED3 record costs one empty
+// string, not the six optionals of bed_entry.
 struct bed_record {
     std::string chrom;
     size_t start = 0;  // 0-based

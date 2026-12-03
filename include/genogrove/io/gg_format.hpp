@@ -21,7 +21,9 @@ namespace genogrove::io {
         // 0x04, so only this tag tells them apart. gg_header::read() rejects
         // all three.
         GFF = 0x04,  ///< linked GFF/GTF model, attributes as one block (gff_attributes)
-        BED = 0x05,  ///< chrom, start, end, and columns 4 and up as one text
+        /// chrom, start, end, and columns 4 and up as one text. This is the
+        /// payload type of the CLI (handlers::bed::bed_record), not gio::bed_entry.
+        BED = 0x05,
     };
 
     /// On-disk header for a serialised grove (.gg file).
@@ -38,7 +40,7 @@ namespace genogrove::io {
     ///        6     1  lib_major       = genogrove_VERSION_MAJOR (informational)
     ///        7     1  lib_minor       = genogrove_VERSION_MINOR (informational)
     ///        8     1  lib_patch       = genogrove_VERSION_PATCH (informational)
-    ///        9     1  payload_type    (BED = 0x01, GFF = 0x04; 0x02 and 0x03 are retired GFF indexes)
+    ///        9     1  payload_type    (GFF = 0x04, BED = 0x05; 0x01 to 0x03 are retired)
     ///       10     2  reserved        (zero)
     ///
     /// Format 0.4 adds a key/data/edge type tag after the grove stream magic, so a

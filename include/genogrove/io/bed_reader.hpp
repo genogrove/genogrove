@@ -7,6 +7,7 @@
 #define GENOGROVE_IO_BEDREADER_HPP
 
 // standard
+#include <algorithm>
 #include <string>
 #include <string_view>
 #include <filesystem>
@@ -151,10 +152,12 @@ namespace genogrove::io {
         [[nodiscard]] bool has_next() override;
         [[nodiscard]] std::string get_error_message() const override;
         [[nodiscard]] size_t get_current_line() const override;
-        /// Columns 4 and up of the record of the last read_next(), as they are in
-        /// the file (tab-separated); empty for BED3. Valid until the next read.
+        /// Columns 4 and up of the record that the last read_next() returned, as
+        /// they are in the file (tab-separated); empty for BED3, and empty when
+        /// that read returned false or threw. Valid until the next read.
         [[nodiscard]] std::string_view extra_fields() const {
-            return std::string_view(line).substr(extra_pos);
+            // The clamp keeps a moved-from reader (empty line, old position) safe.
+            return std::string_view(last_line).substr(std::min(extra_pos, last_line.size()));
         }
         ~bed_reader() override = default;
 
@@ -163,8 +166,8 @@ namespace genogrove::io {
         size_t line_num;
         std::string error_message;
         bed_reader_options options;
-        std::string line;       // the line of the last read_next()
-        size_t extra_pos = 0;   // where column 4 starts in `line`
+        std::string last_line;  // the line of the last read_next()
+        size_t extra_pos = 0;   // where column 4 starts in `last_line`
 
         // Helper functions for parsing BED fields
         bool parse_score(bed_entry& entry, std::string_view score_str);

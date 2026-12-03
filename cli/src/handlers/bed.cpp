@@ -54,8 +54,10 @@ void grove_insert(
             ? grove.insert_data(entry.chrom, iv, std::move(record), ggs::sorted)
             : grove.insert_data(entry.chrom, iv, std::move(record));
 
-        if (const std::string_view name_view = key_ptr->get_data().name();
-            name_map && !name_view.empty()) {
+        if (!name_map) {
+            continue;
+        }
+        if (const std::string_view name_view = key_ptr->get_data().name(); !name_view.empty()) {
             auto [it, inserted] = name_map->emplace(name_view, key_ptr);
             if (!inserted) {
                 throw std::runtime_error(

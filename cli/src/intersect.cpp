@@ -555,9 +555,9 @@ void intersect::execute(const cxxopts::ParseResult& args) {
         const auto dir = parse_direction(args["direction"].as<std::string>());
 
         if(header.payload_type == gio::gg_payload_type::BED) {
-            query_index<handlers::bed::bed_record>(index_path, in, in_place, data_offset,
-                                        queryfile, query_filetype, *outputStream,
-                                        handlers::bed::print_bed_result, mode, max_hops, dir);
+            query_index<handlers::bed::bed_record>(
+                index_path, in, in_place, data_offset, queryfile, query_filetype, *outputStream,
+                handlers::bed::print_bed_result, mode, max_hops, dir);
         } else {  // GFF — gg_header::read() rejects any other value
             query_index<gio::gff_entry>(index_path, in, in_place, data_offset,
                                         queryfile, query_filetype, *outputStream,
