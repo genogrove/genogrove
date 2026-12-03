@@ -147,13 +147,21 @@ TEST_F(CLIIntersectTest, GroveIntersectOutputFormat) {
     }
 }
 
+TEST_F(CLIIntersectTest, BedRecordWithAnUnknownChromosomeNumberIsRejected) {
+    // null_id is never in the registry.
+    std::stringstream ss;
+    handlers::bed::bed_record{handlers::bed::chrom_registry::null_id, "geneA"}.serialize(ss);
+    EXPECT_THROW((void)handlers::bed::bed_record::deserialize(ss), std::runtime_error);
+}
+
 TEST_F(CLIIntersectTest, GroveIntersectNoOverlaps) {
     // Create a grove with entries that don't overlap the query
     ggs::grove<gdt::interval, handlers::bed::bed_record, std::string> grove(3);
 
     // Insert an interval that won't overlap with any query entries
-    const handlers::bed::bed_record record{"chr3", ""};
-    grove.insert_data(record.chrom, gdt::interval(10000, 19999), record);
+    const handlers::bed::bed_record record{
+        handlers::bed::chrom_registry::instance().intern("chr3"), ""};
+    grove.insert_data("chr3", gdt::interval(10000, 19999), record);
 
     std::ostringstream output;
     bed_intersect(grove, query_path.string(), output);

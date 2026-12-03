@@ -38,7 +38,7 @@ namespace {
 
 using handlers::bed::bed_record;
 
-[[nodiscard]] const std::string& seqid_of(const bed_record& record) { return record.chrom; }
+[[nodiscard]] const std::string& seqid_of(const bed_record& record) { return record.chrom(); }
 [[nodiscard]] const std::string& seqid_of(const gio::gff_entry& record) { return record.seqid; }
 [[nodiscard]] std::optional<char> strand_of(const bed_record& record) { return record.strand(); }
 [[nodiscard]] std::optional<char> strand_of(const gio::gff_entry& record) { return record.strand; }
@@ -227,7 +227,7 @@ void match_index(const std::string& index_path, std::ifstream& in, bool in_place
                  const std::string& queryfile, const match_rule& rule, std::ostream& out) {
     if (in_place) {
         auto grove = ggs::grove_view<gdt::interval, payload_t, std::string>::open(
-            index_path, static_cast<std::streamoff>(gio::gg_header::SIZE));
+            index_path, static_cast<std::streamoff>(in.tellg()));
         run_match(grove, queryfile, rule, out);
     } else {
         auto grove = ggs::grove<gdt::interval, payload_t, std::string>::deserialize(in);
@@ -316,6 +316,7 @@ void match::execute(const cxxopts::ParseResult& args) {
     }
     const auto header = gio::gg_header::read(in);
     if(header.payload_type == gio::gg_payload_type::BED) {
+        (void)handlers::bed::chrom_registry::deserialize(in);
         match_index<bed_record>(index_path, in, in_place, queryfile, rule, *out);
     } else { // GFF: gg_header::read() rejects any other value
         match_index<gio::gff_entry>(index_path, in, in_place, queryfile, rule, *out);

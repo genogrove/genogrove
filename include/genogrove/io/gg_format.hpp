@@ -21,8 +21,9 @@ namespace genogrove::io {
         // 0x04, so only this tag tells them apart. gg_header::read() rejects
         // all three.
         GFF = 0x04,  ///< linked GFF/GTF model, attributes as one block (gff_attributes)
-        /// chrom, and columns 4 and up as one text. This is the payload type
-        /// of the CLI (handlers::bed::bed_record), not gio::bed_entry.
+        /// The number of the chromosome name, and columns 4 and up as one text;
+        /// the names are in a registry before the grove. This is the payload
+        /// type of the CLI (handlers::bed::bed_record), not gio::bed_entry.
         BED = 0x05,
     };
 
@@ -30,7 +31,8 @@ namespace genogrove::io {
     ///
     /// The header is 12 bytes of plain (uncompressed) data preceding the
     /// block-structured grove payload, so a .gg file can be identified and
-    /// validated without decompressing first.
+    /// validated without decompressing first. A BED index of the CLI has its
+    /// chromosome names between the two.
     ///
     /// Layout:
     ///   offset  size  field

@@ -552,10 +552,13 @@ void intersect::execute(const cxxopts::ParseResult& args) {
             throw std::runtime_error("Error: could not open index file: " + index_path);
         }
         const auto header = gio::gg_header::read(in);
+        if(header.payload_type == gio::gg_payload_type::BED) {
+            (void)handlers::bed::chrom_registry::deserialize(in);
+        }
         // --in-place queries the file on disk via grove_view instead of loading
-        // it all; the grove stream begins right after the gg_header.
+        // it all; the grove stream begins after the header and the registry.
         const bool in_place = args.count("in-place") != 0;
-        const auto data_offset = static_cast<std::streamoff>(gio::gg_header::SIZE);
+        const auto data_offset = static_cast<std::streamoff>(in.tellg());
         const auto max_hops = parse_hops(args["hops"].as<std::string>());
         const auto dir = parse_direction(args["direction"].as<std::string>());
 
