@@ -42,7 +42,7 @@ bool is_gff_or_gtf(gio::filetype t) {
     return t == gio::filetype::GFF || t == gio::filetype::GTF;
 }
 
-// A print callback gets the key: a BED row reads its coordinates from the interval.
+// The print callbacks get the key; a GFF row needs the payload only.
 void print_gff_key(std::string& row, const gdt::key<gdt::interval, gio::gff_entry>& key) {
     handlers::gff::print_gff_result(row, key.get_data());
 }
