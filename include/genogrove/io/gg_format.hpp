@@ -31,7 +31,8 @@ namespace genogrove::io {
     ///
     /// The header is 12 bytes of plain (uncompressed) data preceding the
     /// block-structured grove payload, so a .gg file can be identified and
-    /// validated without decompressing first.
+    /// validated without decompressing first. A BED index of the CLI has its
+    /// chromosome names between the two.
     ///
     /// Layout:
     ///   offset  size  field

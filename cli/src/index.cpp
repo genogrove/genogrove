@@ -27,8 +27,9 @@ namespace gio = genogrove::io;
 
 namespace {
 
-// Write the format header for `payload_type`, then serialise the grove, into a
-// temporary file that replaces outputfile only once it is complete. A parse
+// Write the format header for `payload_type`, the chromosome names (BED only)
+// and the serialised grove, into a temporary file that replaces outputfile
+// only once it is complete. A parse
 // error never reaches here (the grove is built first), and a failure while
 // writing leaves an existing .gg at outputfile untouched. Shared by the BED and
 // GFF branches so the open/header/serialize/commit sequence is written once.

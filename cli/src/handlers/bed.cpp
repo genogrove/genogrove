@@ -31,6 +31,11 @@ void bed_record::serialize(std::ostream& os) const {
 bed_record bed_record::deserialize(std::istream& is) {
     bed_record record;
     ggu::read_le(is, record.chrom_id);
+    if (!is || !chrom_registry::instance().contains(record.chrom_id)) {
+        throw std::runtime_error(
+            "Failed to deserialize BED record: the chromosome number is not in the index; "
+            "please re-create the index");
+    }
     record.rest = gdt::serializer<std::string>::read(is);
     return record;
 }

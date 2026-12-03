@@ -28,6 +28,7 @@ namespace gio = genogrove::io;
 
 // The chromosome names of a BED index. A record holds the number of its name,
 // so a name is stored one time. In a .gg file the registry is before the grove.
+// It is one table for the process: a run of the CLI holds one BED index.
 struct chrom_tag {};
 using chrom_registry = gdt::registry<std::string, chrom_tag>;
 
@@ -35,8 +36,10 @@ using chrom_registry = gdt::registry<std::string, chrom_tag>;
 // string, not the six optionals of bed_entry. Start and end are in the key
 // interval only.
 struct bed_record {
-    uint32_t chrom_id = 0;  // number of the chromosome name in chrom_registry
-    std::string rest;       // columns 4 and up as they are in the file; empty for BED3
+    // Number of the name in chrom_registry. The default must be a number that a
+    // reader accepts: the inner keys of the tree hold a default record.
+    uint32_t chrom_id = 0;
+    std::string rest;  // columns 4 and up as they are in the file; empty for BED3
 
     [[nodiscard]] const std::string& chrom() const {
         return chrom_registry::instance().get(chrom_id);

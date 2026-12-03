@@ -425,6 +425,27 @@ TEST_F(CLIIntersectE2ETest, GffIntersectFromTarget) {
     EXPECT_EQ(result.output.find("chr2"), std::string::npos);
 }
 
+TEST_F(CLIIntersectE2ETest, BedRecordsOfOneChromosomeNeedNotBeTogether) {
+    // chr1, chr2, chr1: each record keeps the name of its own chromosome.
+    const fs::path target = tmp_dir / "interleaved.bed";
+    const fs::path query = tmp_dir / "interleaved_query.bed";
+    write_file(target, "chr1\t100\t200\nchr2\t100\t200\nchr1\t300\t400\n");
+    write_file(query, "chr1\t150\t160\nchr2\t150\t160\nchr1\t350\t360\n");
+    auto idx_result = run_command(cli(
+        "idx -k 3 \"" + target.string() + "\" -o \"" + tmp_index.string() + "\""
+    ));
+    ASSERT_EQ(idx_result.exit_code, 0) << idx_result.output;
+    const std::string from_target = " -k 3 -t \"" + target.string() + "\"";
+    const std::string from_index = " -i \"" + tmp_index.string() + "\"";
+
+    for (const std::string& where : {from_target, from_index, from_index + " --in-place"}) {
+        const std::string command = cli("isec -q \"" + query.string() + "\"" + where);
+        auto result = run_command(command);
+        EXPECT_EQ(result.exit_code, 0) << command;
+        EXPECT_EQ(result.output, "chr1\t100\t200\nchr2\t100\t200\nchr1\t300\t400\n") << command;
+    }
+}
+
 TEST_F(CLIIntersectE2ETest, GffIntersectUniquePrintsTheQueriesWithAHit) {
     // The two queries on chr1 overlap a gene, the one on chr2 does not. A GFF
     // query (1-based) prints the same 0-based, half-open rows as a BED query.
