@@ -1233,34 +1233,110 @@ TEST(GroveViewCorruptTest, LeafNextPointingBackwardRejected) {
     EXPECT_THROW(open_and_query(join(s)), std::runtime_error);
 }
 
-TEST(GroveViewCorruptTest, LeafNextPointingAtInternalNodeRejected) {
-    auto s = split(write_multilevel_grove());
-    const auto first_leaf = find_first_leaf(s);
-    // an internal block after the leaf, so only the leaf check can reject it
-    std::uint32_t later_internal = s.ext_block_begin;
-    for (std::uint32_t b = first_leaf + 1; b < s.ext_block_begin; ++b) {
-        if (!is_leaf_block(s.blocks[b])) {
-            later_internal = b;
-            break;
+TEST(GroveViewCorruptTest, ForgedLeafNextCannotMakeAnIntervalQuerySkipALeaf) {
+    // An interval query goes down the child links only, so it does not read a
+    // next link that names a wrong block, and it still finds every key. The
+    // eager reader checks every link and rejects these streams
+    // (SerializationStructureTest.LeafNext*).
+    std::vector<std::string> forged;
+    {
+        auto s = split(write_multilevel_grove());
+        const auto first_leaf = find_first_leaf(s);
+        std::uint32_t later_internal = s.ext_block_begin;
+        for (std::uint32_t b = first_leaf + 1; b < s.ext_block_begin; ++b) {
+            if (!is_leaf_block(s.blocks[b])) {
+                later_internal = b;
+                break;
+            }
         }
+        ASSERT_LT(later_internal, s.ext_block_begin);
+        set_pod(s.blocks[first_leaf], next_id_at(s.blocks[first_leaf]), later_internal);
+        forged.push_back(join(s));
     }
-    ASSERT_LT(later_internal, s.ext_block_begin);
-    set_pod(s.blocks[first_leaf], next_id_at(s.blocks[first_leaf]), later_internal);
-    EXPECT_THROW(open_and_query(join(s)), std::runtime_error);
+    {
+        auto s = split(write_multilevel_grove());
+        const auto leaves = leaf_blocks(s);
+        ASSERT_GE(leaves.size(), 3u);
+        // skips leaves[1]
+        set_pod(s.blocks[leaves[0]], next_id_at(s.blocks[leaves[0]]), leaves[2]);
+        forged.push_back(join(s));
+    }
+    {
+        auto s = split(write_multilevel_grove());
+        skip_past_parent_boundary(s);
+        forged.push_back(join(s));
+    }
+    for (const auto& bytes : forged) {
+        view_file f(bytes);
+        auto v = view_ii::open(f.path.string());
+        EXPECT_EQ(v.intersect(gdt::interval{0, 1000}, "chr1").get_keys().size(), multilevel_keys);
+    }
 }
 
-TEST(GroveViewCorruptTest, LeafNextSkippingRightSiblingRejected) {
-    auto s = split(write_multilevel_grove());
-    const auto leaves = leaf_blocks(s);
-    ASSERT_GE(leaves.size(), 3u);
-    set_pod(s.blocks[leaves[0]], next_id_at(s.blocks[leaves[0]]), leaves[2]);  // skips leaves[1]
-    EXPECT_THROW(open_and_query(join(s)), std::runtime_error);
+TEST(GroveViewCorruptTest, ForgedLeafNextRejectedForAKeyTypeThatWalksTheChain) {
+    // numeric keys go down to one leaf and then follow next, so the view
+    // checks the link of that leaf.
+    gst::grove<gdt::numeric, int> g(3);
+    for (int i = 0; i < 40; ++i) {
+        g.insert_data("chr1", gdt::numeric(i), i, gst::sorted);
+    }
+    std::stringstream written;
+    g.serialize(written);
+
+    std::ostringstream one_key;
+    gdt::numeric(1).serialize(one_key);
+    gdt::serializer<int>::write(one_key, 0);
+    const auto next_at = [key_bytes = one_key.str().size()](const std::string& blk) {
+        return sizeof(std::uint32_t) + key_count(blk) * key_bytes;
+    };
+    const auto query_first_key = [](const std::string& bytes) {
+        view_file f(bytes);
+        auto v = gst::grove_view<gdt::numeric, int>::open(f.path.string());
+        (void)v.intersect(gdt::numeric(0), "chr1");
+    };
+    EXPECT_NO_THROW(query_first_key(written.str()));
+    {
+        auto s = split(written.str());
+        const auto first_leaf = find_first_leaf(s);
+        std::uint32_t later_internal = s.ext_block_begin;
+        for (std::uint32_t b = first_leaf + 1; b < s.ext_block_begin; ++b) {
+            if (!is_leaf_block(s.blocks[b])) {
+                later_internal = b;
+                break;
+            }
+        }
+        ASSERT_LT(later_internal, s.ext_block_begin);
+        set_pod(s.blocks[first_leaf], next_at(s.blocks[first_leaf]), later_internal);
+        EXPECT_THROW(query_first_key(join(s)), std::runtime_error);
+    }
+    {
+        auto s = split(written.str());
+        const auto leaves = leaf_blocks(s);
+        ASSERT_GE(leaves.size(), 3u);
+        // skips leaves[1]
+        set_pod(s.blocks[leaves[0]], next_at(s.blocks[leaves[0]]), leaves[2]);
+        EXPECT_THROW(query_first_key(join(s)), std::runtime_error);
+    }
 }
 
-TEST(GroveViewCorruptTest, LeafNextSkippingAcrossParentsRejected) {
-    auto s = split(write_multilevel_grove());
-    skip_past_parent_boundary(s);
-    EXPECT_THROW(open_and_query(join(s)), std::runtime_error);
+TEST(GroveViewCorruptTest, RootEntryInsideItsOwnTreeRejected) {
+    // The second tree starts one level too low: at its first child, then at its
+    // last child (which ends at the same block as the tree). No query walks out
+    // of such a subtree, so only the extent of the trees shows it.
+    for (const bool last_child : {false, true}) {
+        auto s = split(write_multilevel_grove(/*two_indices=*/true));
+        const std::size_t later = get_pod<std::uint32_t>(s.dir, s.root_id_at[0]) != 0 ? 0 : 1;
+        const auto root = get_pod<std::uint32_t>(s.dir, s.root_id_at[later]);
+        const auto& blk = s.blocks[root];
+        ASSERT_FALSE(is_leaf_block(blk));
+        const auto child = get_pod<std::uint32_t>(
+            blk, child_id_at(blk, last_child ? child_count(blk) - 1 : 0));
+        set_pod(s.dir, s.root_id_at[later], child);
+        view_file f(join(s));
+        auto v = view_ii::open(f.path.string());
+        EXPECT_THROW((void)v.intersect(gdt::interval{0, 1000}, "chr1"), std::runtime_error);
+        EXPECT_THROW((void)v.intersect(gdt::interval{0, 1000}, "chr2"), std::runtime_error);
+    }
 }
 
 TEST(GroveViewCorruptTest, TwoIndicesSharingARootRejected) {
