@@ -14,6 +14,8 @@
 #include <algorithm>
 #include <filesystem>
 #include <fstream>
+#include <numeric>
+#include <random>
 #include <set>
 #include <stdexcept>
 #include <string>
@@ -47,6 +49,16 @@ std::vector<int> data_values(const Result& r) {
         v.push_back(k->get_data());
     }
     std::sort(v.begin(), v.end());
+    return v;
+}
+
+// Data values of a result set in the order of the result (the key order).
+template <typename Result>
+std::vector<int> in_key_order(const Result& r) {
+    std::vector<int> v;
+    for (auto* k : r.get_keys()) {
+        v.push_back(k->get_data());
+    }
     return v;
 }
 
@@ -156,13 +168,6 @@ TEST(GroveViewTest, IntersectFindsLongIntervalsFarToTheLeft) {
     auto view = gst::grove_view<gdt::interval, int>::open(path.string());
 
     // The hits in the order of the keys, as a plain loop over all keys gives them.
-    const auto in_key_order = [](const auto& result) {
-        std::vector<int> values;
-        for (auto* key : result.get_keys()) {
-            values.push_back(key->get_data());
-        }
-        return values;
-    };
     for (size_t pos = 0; pos < 6700; pos += 7) {
         const gdt::interval query{pos, pos + 3};
         std::vector<int> expected;
@@ -175,6 +180,79 @@ TEST(GroveViewTest, IntersectFindsLongIntervalsFarToTheLeft) {
         EXPECT_EQ(in_key_order(view.intersect(query, "chr1")), expected) << query.to_string();
         EXPECT_EQ(eager.overlaps_any(query, "chr1"), !expected.empty()) << query.to_string();
         EXPECT_EQ(view.overlaps_any(query, "chr1"), !expected.empty()) << query.to_string();
+    }
+
+    fs::remove(path);
+}
+
+TEST(GroveViewTest, IntersectAfterUnsortedInsertAndRemovalsMatchesAPlainLoop) {
+    // The search skips a subtree by its separator on both sides, so each
+    // separator must cover its subtree after splits, borrows and merges too.
+    using grove_t = gst::grove<gdt::interval, int>;
+    std::vector<gdt::interval> keys;
+    for (size_t i = 0; i < 600; ++i) {
+        const size_t start = i * 10;
+        keys.emplace_back(start, start + (i % 50 == 0 ? 3000 : 5));
+    }
+    std::vector<size_t> order(keys.size());
+    std::iota(order.begin(), order.end(), size_t{0});
+    std::shuffle(order.begin(), order.end(), std::mt19937(7));
+
+    grove_t eager(4);
+    std::vector<gdt::key<gdt::interval, int>*> inserted(keys.size());
+    for (const size_t i : order) {
+        inserted[i] = eager.insert_data("chr1", keys[i], static_cast<int>(i));
+    }
+    std::vector<bool> removed(keys.size(), false);
+    for (size_t n = 0; n < order.size(); n += 3) {
+        ASSERT_TRUE(eager.remove_key("chr1", inserted[order[n]]));
+        removed[order[n]] = true;
+    }
+    const fs::path path = write_grove(eager, "unsorted_removed");
+    auto view = gst::grove_view<gdt::interval, int>::open(path.string());
+
+    for (size_t pos = 0; pos < 9200; pos += 13) {
+        const gdt::interval query{pos, pos + 3};
+        std::vector<int> expected;
+        for (size_t i = 0; i < keys.size(); ++i) {
+            if (!removed[i] && gdt::interval::overlaps(keys[i], query)) {
+                expected.push_back(static_cast<int>(i));
+            }
+        }
+        EXPECT_EQ(in_key_order(eager.intersect(query, "chr1")), expected) << query.to_string();
+        EXPECT_EQ(in_key_order(view.intersect(query, "chr1")), expected) << query.to_string();
+    }
+
+    fs::remove(path);
+}
+
+TEST(GroveViewTest, StrandedIntersectOnADeepTreeMatchesAPlainLoop) {
+    // Runs of one strand give subtrees whose separator keeps that strand: a
+    // query of the other strand skips them, and must still find its own hits.
+    using grove_t = gst::grove<gdt::genomic_coordinate, int>;
+    grove_t eager(4);
+    std::vector<gdt::genomic_coordinate> keys;
+    for (size_t i = 0; i < 400; ++i) {
+        const char strand = i < 150 ? '+' : (i < 300 ? '-' : (i % 2 == 0 ? '+' : '-'));
+        const size_t start = i * 10;
+        keys.emplace_back(strand, start, start + (i % 100 == 0 ? 2500 : 5));
+        eager.insert_data("chr1", keys.back(), static_cast<int>(i), gst::sorted);
+    }
+    const fs::path path = write_grove(eager, "stranded");
+    auto view = gst::grove_view<gdt::genomic_coordinate, int>::open(path.string());
+
+    for (size_t pos = 0; pos < 6700; pos += 11) {
+        for (const char strand : {'+', '-', '*'}) {
+            const gdt::genomic_coordinate query{strand, pos, pos + 3};
+            std::vector<int> expected;
+            for (size_t i = 0; i < keys.size(); ++i) {
+                if (gdt::genomic_coordinate::overlaps(keys[i], query)) {
+                    expected.push_back(static_cast<int>(i));
+                }
+            }
+            EXPECT_EQ(in_key_order(eager.intersect(query, "chr1")), expected) << query.to_string();
+            EXPECT_EQ(in_key_order(view.intersect(query, "chr1")), expected) << query.to_string();
+        }
     }
 
     fs::remove(path);
@@ -235,7 +313,8 @@ TEST(GroveViewTest, OverlapsAnyStopsAtTheFirstHit) {
     auto all_view = gst::grove_view<gdt::interval, int>::open(path.string());
     EXPECT_EQ(all_view.intersect(all, "chr1").get_keys().size(), 500u);
 
-    // One path from the root to a leaf, not the full leaf chain.
+    // The path to the first hit and the right edge of the tree (the extent
+    // check), not every leaf.
     EXPECT_LT(any_view.blocks_loaded() * 10, all_view.blocks_loaded());
 
     fs::remove(path);

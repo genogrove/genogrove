@@ -433,7 +433,7 @@ class grove_view {
     std::uint64_t stream_size = 0;  // end of the last block; bounds each block's clen without a seek (#513)
     std::unordered_map<std::string, detail::block_id> index_roots;
     std::vector<detail::block_id> tree_starts;  // the root block ids, ascending
-    std::vector<bool> tree_checked;             // parallel to tree_starts: extent verified
+    std::vector<bool> tree_extent_checked;      // parallel to tree_starts
 
     std::deque<key_t> key_storage;  // stable addresses for loaded keys
     std::unordered_map<detail::block_id, loaded_node> node_cache;
@@ -473,7 +473,7 @@ class grove_view {
         // The writer stores the trees one after the other from block 0, each as
         // one run of blocks. A root entry that points into a tree breaks that.
         std::sort(tree_starts.begin(), tree_starts.end());
-        tree_checked.assign(tree_starts.size(), false);
+        tree_extent_checked.assign(tree_starts.size(), false);
         if (!tree_starts.empty() && tree_starts.front() != 0) {
             throw std::runtime_error("grove_view: no tree starts at the first block");
         }
@@ -615,34 +615,39 @@ class grove_view {
     node_t* load_root(detail::block_id b) {
         claim(b, detail::no_block);
         node_t* root = load_node(b);
-        const auto at = static_cast<std::size_t>(
-            std::lower_bound(tree_starts.begin(), tree_starts.end(), b) - tree_starts.begin());
-        if (!tree_checked[at]) {
-            // A tree ends one block before the next one starts, so a wrong root
-            // entry shows at this tree or at the one before it.
-            const detail::block_id end =
-                at + 1 < tree_starts.size() ? tree_starts[at + 1] : ext_block_begin;
-            if (last_leaf(b) + 1 != end || (at > 0 && last_leaf(tree_starts[at - 1]) + 1 != b)) {
-                throw std::runtime_error(
-                    "grove_view: a tree does not end where the next one starts");
-            }
-            tree_checked[at] = true;
-        }
+        check_tree_extent(b);
         return root;
     }
 
-    // Last leaf of the tree with root `b`, found down the rightmost edge.
-    detail::block_id last_leaf(detail::block_id b) {
-        claim(b, detail::no_block);
-        while (!load_node(b)->get_is_leaf()) {
-            const auto& children = node_cache.at(b).child_ids;
-            if (children.empty()) {
-                throw std::runtime_error("grove_view: internal block without children");
-            }
-            claim(children.back(), b);
-            b = children.back();
+    // A tree ends one block before the next one starts, so a wrong root entry
+    // shows at this tree or at the one before it. Checked once per tree.
+    void check_tree_extent(detail::block_id root) {
+        const auto at = static_cast<std::size_t>(
+            std::lower_bound(tree_starts.begin(), tree_starts.end(), root) - tree_starts.begin());
+        if (tree_extent_checked[at]) {
+            return;
         }
-        return b;
+        const detail::block_id end =
+            at + 1 < tree_starts.size() ? tree_starts[at + 1] : ext_block_begin;
+        const bool follows_previous = at == 0 || tree_extent_checked[at - 1] ||
+                                      rightmost_leaf(tree_starts[at - 1]) + 1 == root;
+        if (!follows_previous || rightmost_leaf(root) + 1 != end) {
+            throw std::runtime_error("grove_view: a tree does not end where the next one starts");
+        }
+        tree_extent_checked[at] = true;
+    }
+
+    // Last leaf of the tree with root `b`, found down the rightmost edge.
+    detail::block_id rightmost_leaf(detail::block_id b) {
+        claim(b, detail::no_block);
+        for (;;) {
+            if (load_node(b)->get_is_leaf()) {
+                return b;
+            }
+            const detail::block_id child = node_cache.at(b).child_ids.back();
+            claim(child, b);
+            b = child;
+        }
     }
 
     // First leaf under `b`, found down the leftmost edge.

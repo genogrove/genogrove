@@ -215,7 +215,7 @@ std::vector<gst::node<key_type, data_type>*> validate_tree_structure(
 
     // The concatenated leaf sequence must be globally sorted. Per-leaf
     // sortedness is not enough: a misrouted key sits sorted inside the wrong
-    // leaf, and search_overlaps walks the chain forward and stops once a leaf
+    // leaf, and search_overlaps stops at the first separator or key that
     // starts past the query, so anything stranded behind that point is
     // unreachable (#517).
     for (size_t i = 0; i + 1 < leaves_in_order.size(); ++i) {

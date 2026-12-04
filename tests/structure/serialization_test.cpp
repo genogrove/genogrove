@@ -1257,7 +1257,8 @@ TEST(GroveViewCorruptTest, ForgedLeafNextCannotMakeAnIntervalQuerySkipALeaf) {
         auto s = split(write_multilevel_grove());
         const auto leaves = leaf_blocks(s);
         ASSERT_GE(leaves.size(), 3u);
-        set_pod(s.blocks[leaves[0]], next_id_at(s.blocks[leaves[0]]), leaves[2]);  // skips leaves[1]
+        // skips leaves[1]
+        set_pod(s.blocks[leaves[0]], next_id_at(s.blocks[leaves[0]]), leaves[2]);
         forged.push_back(join(s));
     }
     {
@@ -1269,6 +1270,52 @@ TEST(GroveViewCorruptTest, ForgedLeafNextCannotMakeAnIntervalQuerySkipALeaf) {
         view_file f(bytes);
         auto v = view_ii::open(f.path.string());
         EXPECT_EQ(v.intersect(gdt::interval{0, 1000}, "chr1").get_keys().size(), multilevel_keys);
+    }
+}
+
+TEST(GroveViewCorruptTest, ForgedLeafNextRejectedForAKeyTypeThatWalksTheChain) {
+    // numeric keys go down to one leaf and then follow next, so the view
+    // checks the link of that leaf.
+    gst::grove<gdt::numeric, int> g(3);
+    for (int i = 0; i < 40; ++i) {
+        g.insert_data("chr1", gdt::numeric(i), i, gst::sorted);
+    }
+    std::stringstream written;
+    g.serialize(written);
+
+    std::ostringstream one_key;
+    gdt::numeric(1).serialize(one_key);
+    gdt::serializer<int>::write(one_key, 0);
+    const auto next_at = [key_bytes = one_key.str().size()](const std::string& blk) {
+        return sizeof(std::uint32_t) + key_count(blk) * key_bytes;
+    };
+    const auto query_first_key = [](const std::string& bytes) {
+        view_file f(bytes);
+        auto v = gst::grove_view<gdt::numeric, int>::open(f.path.string());
+        (void)v.intersect(gdt::numeric(0), "chr1");
+    };
+    EXPECT_NO_THROW(query_first_key(written.str()));
+    {
+        auto s = split(written.str());
+        const auto first_leaf = find_first_leaf(s);
+        std::uint32_t later_internal = s.ext_block_begin;
+        for (std::uint32_t b = first_leaf + 1; b < s.ext_block_begin; ++b) {
+            if (!is_leaf_block(s.blocks[b])) {
+                later_internal = b;
+                break;
+            }
+        }
+        ASSERT_LT(later_internal, s.ext_block_begin);
+        set_pod(s.blocks[first_leaf], next_at(s.blocks[first_leaf]), later_internal);
+        EXPECT_THROW(query_first_key(join(s)), std::runtime_error);
+    }
+    {
+        auto s = split(written.str());
+        const auto leaves = leaf_blocks(s);
+        ASSERT_GE(leaves.size(), 3u);
+        // skips leaves[1]
+        set_pod(s.blocks[leaves[0]], next_at(s.blocks[leaves[0]]), leaves[2]);
+        EXPECT_THROW(query_first_key(join(s)), std::runtime_error);
     }
 }
 

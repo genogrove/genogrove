@@ -59,63 +59,64 @@ struct eager_resolver {
 };
 
 /**
- * @brief The single implementation of grove's interval-overlap query.
+ * @brief Overlap search for interval keys: descend by the separators.
  *
- * Interval keys: at each internal node, go into every child whose separator
- * overlaps the query, and stop at the first child that starts after the query
- * end. A separator is the range of its subtree, so a subtree that ends before
- * the query start is skipped with one test. The leaf chain is not used: a walk
- * on it must test every leaf between a long interval and the query.
- *
- * Other key types: go down to the first child that may overlap, then walk the
- * leaf chain via next while its keys overlap.
- *
- * Only child/next go through the resolver; the overlap test is
- * backend-agnostic. Correctness depends on these invariants: internal
- * separators reflect `calc_subtree_range()`, and the keys are globally sorted
- * (intervals by start).
- *
- * `on_hit` gets each overlapping key and returns true to stop the search.
- * @return true if `on_hit` stopped the search
+ * At each internal node, go into every child whose separator overlaps the
+ * query, and stop at the first child that starts after the query end. A
+ * separator is the range of its subtree, so a subtree that ends before the
+ * query start is skipped with one test. The leaf chain is not used: a walk on
+ * it tests every leaf from the first candidate to the query end.
  */
 template<gdt::key_type_base key_type, typename data_type, typename Resolver, typename hit_fn>
     requires overlap_resolver<Resolver, key_type, data_type> &&
              std::predicate<hit_fn&, gdt::key<key_type, data_type>*>
-bool visit_overlaps(Resolver& res, node<key_type, data_type>* current,
-                    const key_type& query, hit_fn& on_hit) {
+bool visit_overlaps_by_range(Resolver& res, node<key_type, data_type>* current,
+                             const key_type& query, hit_fn& on_hit) {
     if (current == nullptr) {
         return false;
     }
-    if constexpr (requires { key_type::is_interval; }) {
-        const auto& keys = current->get_keys();
-        if (current->get_is_leaf()) {
-            for (auto* key : keys) {
-                // Keys are sorted by start: no later key can overlap.
-                if (key->get_value().get_start() > query.get_end()) {
-                    break;
-                }
-                if (key_type::overlaps(key->get_value(), query) && on_hit(key)) {
-                    return true;
-                }
+    const auto& keys = current->get_keys();
+    if (current->get_is_leaf()) {
+        for (auto* key : keys) {
+            // Keys are sorted by start: no later key can overlap.
+            if (key->get_value().get_start() > query.get_end()) {
+                break;
             }
-            return false;
-        }
-        // Start and end only: overlaps() of a stranded type is also false on a
-        // strand mismatch, and that says nothing about the subtree.
-        for (std::size_t i = 0; i < keys.size(); ++i) {
-            const key_type& range = keys[i]->get_value();
-            if (range.get_start() > query.get_end()) {
-                return false;
-            }
-            if (range.get_end() >= query.get_start() &&
-                visit_overlaps(res, res.child(current, i), query, on_hit)) {
+            if (key_type::overlaps(key->get_value(), query) && on_hit(key)) {
                 return true;
             }
         }
-        // The last child has no separator.
-        return visit_overlaps(res, res.child(current, keys.size()), query, on_hit);
+        return false;
     }
-    // Other key types.
+    for (std::size_t i = 0; i < keys.size(); ++i) {
+        const key_type& range = keys[i]->get_value();
+        if (range.get_start() > query.get_end()) {
+            return false;
+        }
+        // A stranded separator keeps the strand that all its keys share, so
+        // this also skips a subtree of another strand.
+        if (key_type::overlaps(range, query) &&
+            visit_overlaps_by_range(res, res.child(current, i), query, on_hit)) {
+            return true;
+        }
+    }
+    // The last child has no separator.
+    return visit_overlaps_by_range(res, res.child(current, keys.size()), query, on_hit);
+}
+
+/**
+ * @brief Overlap search for key types that are not intervals: go down to the
+ *        first child that may overlap, then walk the leaf chain via next while
+ *        its keys overlap.
+ */
+template<gdt::key_type_base key_type, typename data_type, typename Resolver, typename hit_fn>
+    requires overlap_resolver<Resolver, key_type, data_type> &&
+             std::predicate<hit_fn&, gdt::key<key_type, data_type>*>
+bool visit_overlaps_by_chain(Resolver& res, node<key_type, data_type>* current,
+                             const key_type& query, hit_fn& on_hit) {
+    if (current == nullptr) {
+        return false;
+    }
     if (current->get_is_leaf()) {
         // Walk the leaf chain iteratively to avoid stack overflow on long chains.
         node<key_type, data_type>* leaf = current;
@@ -145,7 +146,30 @@ bool visit_overlaps(Resolver& res, node<key_type, data_type>* current,
                !key_type::overlaps(current->get_keys()[i]->get_value(), query)) {
             i++;
         }
-        return visit_overlaps(res, res.child(current, i), query, on_hit);
+        return visit_overlaps_by_chain(res, res.child(current, i), query, on_hit);
+    }
+}
+
+/**
+ * @brief The single entry point of grove's overlap query.
+ *
+ * Only child/next go through the resolver; the overlap test is
+ * backend-agnostic. Correctness depends on these invariants: internal
+ * separators reflect `calc_subtree_range()`, and the keys are globally sorted
+ * (intervals by start).
+ *
+ * `on_hit` gets each overlapping key and returns true to stop the search.
+ * @return true if `on_hit` stopped the search
+ */
+template<gdt::key_type_base key_type, typename data_type, typename Resolver, typename hit_fn>
+    requires overlap_resolver<Resolver, key_type, data_type> &&
+             std::predicate<hit_fn&, gdt::key<key_type, data_type>*>
+bool visit_overlaps(Resolver& res, node<key_type, data_type>* current,
+                    const key_type& query, hit_fn& on_hit) {
+    if constexpr (requires { key_type::is_interval; }) {
+        return visit_overlaps_by_range(res, current, query, on_hit);
+    } else {
+        return visit_overlaps_by_chain(res, current, query, on_hit);
     }
 }
 
