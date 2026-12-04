@@ -5,6 +5,10 @@
 
 #include <handlers/bed.hpp>
 
+#include <map>
+#include <utility>
+#include <vector>
+
 #include <genogrove/data_type/serialization_traits.hpp>
 #include <genogrove/utility/le_io.hpp>
 #include <genogrove/utility/tokenizer.hpp>
@@ -40,6 +44,24 @@ bed_record bed_record::deserialize(std::istream& is) {
     return record;
 }
 
+namespace {
+
+void add_name(name_to_key_map* name_map, gdt::key<gdt::interval, bed_record>* key_ptr) {
+    if (!name_map) {
+        return;
+    }
+    if (const std::string_view name_view = key_ptr->get_data().name(); !name_view.empty()) {
+        auto [it, inserted] = name_map->emplace(name_view, key_ptr);
+        if (!inserted) {
+            throw std::runtime_error(
+                "Error: duplicate BED name '" + std::string(name_view) +
+                "' (names must be unique to use --links)");
+        }
+    }
+}
+
+} // namespace
+
 void grove_insert(
     ggs::grove<gdt::interval, bed_record, std::string>& grove,
     const std::string& filepath,
@@ -51,27 +73,32 @@ void grove_insert(
     // Records of one chromosome come in runs: ask the registry only at a change.
     std::string last_chrom;
     uint32_t chrom_id = 0;
+    // Without `sorted`: one list for each chromosome, and one bulk build for each list. This
+    // is much faster than one insert for each record, but the records are in memory two times
+    // while a tree is built.
+    using record_list = std::vector<std::pair<gdt::interval, bed_record>>;
+    std::map<std::string, record_list> records_by_chrom;
+    record_list* chrom_records = nullptr;
     for (const auto& entry : reader) {
         gdt::interval iv = entry.to_interval();
         if (last_chrom.empty() || entry.chrom != last_chrom) {
             last_chrom = entry.chrom;
             chrom_id = chrom_registry::instance().intern(entry.chrom);
+            if (!sorted) {
+                chrom_records = &records_by_chrom[entry.chrom];
+            }
         }
         bed_record record{chrom_id, std::string(reader.extra_fields())};
-        gdt::key<gdt::interval, bed_record>* key_ptr = sorted
-            ? grove.insert_data(entry.chrom, iv, std::move(record), ggs::sorted)
-            : grove.insert_data(entry.chrom, iv, std::move(record));
-
-        if (!name_map) {
-            continue;
+        if (sorted) {
+            add_name(name_map,
+                     grove.insert_data(entry.chrom, iv, std::move(record), ggs::sorted));
+        } else {
+            chrom_records->emplace_back(iv, std::move(record));
         }
-        if (const std::string_view name_view = key_ptr->get_data().name(); !name_view.empty()) {
-            auto [it, inserted] = name_map->emplace(name_view, key_ptr);
-            if (!inserted) {
-                throw std::runtime_error(
-                    "Error: duplicate BED name '" + std::string(name_view) +
-                    "' (names must be unique to use --links)");
-            }
+    }
+    for (auto& [chrom, records] : records_by_chrom) {
+        for (auto* key_ptr : grove.insert_data(chrom, std::move(records), ggs::bulk)) {
+            add_name(name_map, key_ptr);
         }
     }
 }
