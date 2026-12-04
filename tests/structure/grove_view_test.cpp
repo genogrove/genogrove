@@ -141,6 +141,45 @@ TEST(GroveViewTest, OverlapsAnyGivesTheSameAnswerOnGroveAndView) {
     fs::remove(path);
 }
 
+TEST(GroveViewTest, IntersectFindsLongIntervalsFarToTheLeft) {
+    // Each 100th key is long: it overlaps queries that are many leaves to its
+    // right, and the leaves between hold short keys that overlap nothing.
+    using grove_t = gst::grove<gdt::interval, int>;
+    grove_t eager(4);
+    std::vector<gdt::interval> keys;
+    for (size_t i = 0; i < 400; ++i) {
+        const size_t start = i * 10;
+        keys.emplace_back(start, start + (i % 100 == 0 ? 2500 : 5));
+        eager.insert_data("chr1", keys.back(), static_cast<int>(i), gst::sorted);
+    }
+    const fs::path path = write_grove(eager, "long_left");
+    auto view = gst::grove_view<gdt::interval, int>::open(path.string());
+
+    // The hits in the order of the keys, as a plain loop over all keys gives them.
+    const auto in_key_order = [](const auto& result) {
+        std::vector<int> values;
+        for (auto* key : result.get_keys()) {
+            values.push_back(key->get_data());
+        }
+        return values;
+    };
+    for (size_t pos = 0; pos < 6700; pos += 7) {
+        const gdt::interval query{pos, pos + 3};
+        std::vector<int> expected;
+        for (size_t i = 0; i < keys.size(); ++i) {
+            if (gdt::interval::overlaps(keys[i], query)) {
+                expected.push_back(static_cast<int>(i));
+            }
+        }
+        EXPECT_EQ(in_key_order(eager.intersect(query, "chr1")), expected) << query.to_string();
+        EXPECT_EQ(in_key_order(view.intersect(query, "chr1")), expected) << query.to_string();
+        EXPECT_EQ(eager.overlaps_any(query, "chr1"), !expected.empty()) << query.to_string();
+        EXPECT_EQ(view.overlaps_any(query, "chr1"), !expected.empty()) << query.to_string();
+    }
+
+    fs::remove(path);
+}
+
 TEST(GroveViewTest, OverlapsAnyAgreesWithIntersectForOtherKeyTypes) {
     std::size_t hits = 0;
     std::size_t misses = 0;
