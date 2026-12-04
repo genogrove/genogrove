@@ -79,17 +79,30 @@ void grove_insert(
     using record_list = std::vector<std::pair<gdt::interval, bed_record>>;
     std::map<std::string, record_list> records_by_chrom;
     record_list* chrom_records = nullptr;
+    // With `sorted`: the last interval of each chromosome. A smaller one after it would go to
+    // the right end of the tree all the same, and the tree would be wrong.
+    std::map<std::string, gdt::interval> last_by_chrom;
+    gdt::interval* chrom_last = nullptr;
     for (const auto& entry : reader) {
         gdt::interval iv = entry.to_interval();
         if (last_chrom.empty() || entry.chrom != last_chrom) {
             last_chrom = entry.chrom;
             chrom_id = chrom_registry::instance().intern(entry.chrom);
-            if (!sorted) {
+            if (sorted) {
+                chrom_last = &last_by_chrom.try_emplace(entry.chrom, iv).first->second;
+            } else {
                 chrom_records = &records_by_chrom[entry.chrom];
             }
         }
         bed_record record{chrom_id, std::string(reader.extra_fields())};
         if (sorted) {
+            if (iv < *chrom_last) {
+                throw std::runtime_error(
+                    "Error: the input is not sorted by start, then end (-s/--sorted): " +
+                    entry.chrom + "\t" + std::to_string(entry.start) + "\t" +
+                    std::to_string(entry.end) + " comes after a larger interval");
+            }
+            *chrom_last = iv;
             add_name(name_map,
                      grove.insert_data(entry.chrom, iv, std::move(record), ggs::sorted));
         } else {

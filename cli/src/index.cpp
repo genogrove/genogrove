@@ -62,10 +62,8 @@ cxxopts::Options index::build_options() {
                     cxxopts::value<std::string>())
             ("k,order", "The order of the tree",
                     cxxopts::value<int>()->default_value(std::to_string(DEFAULT_TREE_ORDER)))
-            ("s,sorted", "Build the index with less memory, a little slower. The intervals "
-                         "of each chromosome in the input file must be sorted by start, "
-                         "then end; the order is not checked (BED input; GFF/GTF input is "
-                         "always sorted by idx itself)",
+            ("s,sorted", "Build with less memory, a little slower. The input must be sorted "
+                         "(BED only; idx sorts GFF/GTF itself)",
                     cxxopts::value<bool>()->default_value("false"))
             ("t,timed", "Measure the time taken for indexing",
                     cxxopts::value<bool>()->default_value("false"))
