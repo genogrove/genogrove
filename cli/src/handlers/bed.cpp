@@ -73,19 +73,19 @@ void grove_insert(
     // Records of one chromosome come in runs: ask the registry only at a change.
     std::string last_chrom;
     uint32_t chrom_id = 0;
-    // An unsorted file: one list for each chromosome, and one bulk build for each list. This
+    // Without `sorted`: one list for each chromosome, and one bulk build for each list. This
     // is much faster than one insert for each record, but the records are in memory two times
     // while a tree is built.
     using record_list = std::vector<std::pair<gdt::interval, bed_record>>;
-    std::map<std::string, record_list> lists;
-    record_list* list = nullptr;
+    std::map<std::string, record_list> records_by_chrom;
+    record_list* chrom_records = nullptr;
     for (const auto& entry : reader) {
         gdt::interval iv = entry.to_interval();
         if (last_chrom.empty() || entry.chrom != last_chrom) {
             last_chrom = entry.chrom;
             chrom_id = chrom_registry::instance().intern(entry.chrom);
             if (!sorted) {
-                list = &lists[entry.chrom];
+                chrom_records = &records_by_chrom[entry.chrom];
             }
         }
         bed_record record{chrom_id, std::string(reader.extra_fields())};
@@ -93,10 +93,10 @@ void grove_insert(
             add_name(name_map,
                      grove.insert_data(entry.chrom, iv, std::move(record), ggs::sorted));
         } else {
-            list->emplace_back(iv, std::move(record));
+            chrom_records->emplace_back(iv, std::move(record));
         }
     }
-    for (auto& [chrom, records] : lists) {
+    for (auto& [chrom, records] : records_by_chrom) {
         for (auto* key_ptr : grove.insert_data(chrom, std::move(records), ggs::bulk)) {
             add_name(name_map, key_ptr);
         }

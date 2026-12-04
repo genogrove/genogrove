@@ -59,9 +59,11 @@ struct bed_record {
 // BED links match on column 4 (bed_record::name). See handlers/name_map.hpp.
 using name_to_key_map = handlers::name_to_key_map<bed_record>;
 
-// Insert BED file entries into a grove. When sorted is true, entries are
-// inserted via the sorted-append fast path — the caller asserts the file is
-// already ordered.
+// Insert BED file entries into an empty grove: the records of each chromosome
+// are collected and built into a tree in one step (bulk insert). When sorted is
+// true, each entry is appended directly, which needs less memory — the caller
+// asserts the file is already ordered. A grove that has keys already is not
+// supported: the bulk insert appends to a tree and does not check the order.
 //
 // When name_map is non-null, each inserted entry's column-4 name is recorded
 // alongside the key pointer returned by `insert_data()`. Records without a

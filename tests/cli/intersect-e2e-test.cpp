@@ -446,6 +446,48 @@ TEST_F(CLIIntersectE2ETest, BedRecordsOfOneChromosomeNeedNotBeTogether) {
     }
 }
 
+TEST_F(CLIIntersectE2ETest, UnsortedBedTargetIsSortedByTheBuild) {
+    // Ten records with descending starts; order 3 gives a tree with more than one level.
+    const fs::path target = tmp_dir / "descending.bed";
+    const fs::path links = tmp_dir / "descending_links.tsv";
+    const fs::path query = tmp_dir / "descending_query.bed";
+    std::string records;
+    std::string ascending_rows;
+    for (int i = 9; i >= 0; --i) {
+        const std::string row = "chr1\t" + std::to_string(i * 100) + "\t" +
+                                std::to_string(i * 100 + 50);
+        records += row + "\tg" + std::to_string(i) + "\n";
+        ascending_rows = row + "\n" + ascending_rows;
+    }
+    write_file(target, records);
+    write_file(links, "g0\tg9\n");
+    write_file(query, "chr1\t0\t1000\n");
+    auto idx_result = run_command(cli(
+        "idx -k 3 \"" + target.string() + "\" --links \"" + links.string() +
+        "\" -o \"" + tmp_index.string() + "\""
+    ));
+    ASSERT_EQ(idx_result.exit_code, 0) << idx_result.output;
+    const std::string from_target = " -k 3 -t \"" + target.string() + "\"";
+    const std::string from_index = " -i \"" + tmp_index.string() + "\"";
+
+    for (const std::string& where : {from_target, from_index, from_index + " --in-place"}) {
+        const std::string command = cli("isec -q \"" + query.string() + "\"" + where);
+        auto result = run_command(command);
+        EXPECT_EQ(result.exit_code, 0) << command;
+        EXPECT_EQ(result.output, ascending_rows) << command;
+    }
+
+    // The name table of --links comes from the bulk build: g0 must reach g9.
+    write_file(query, "chr1\t10\t20\n");
+    auto hops_result = run_command(cli(
+        "isec -q \"" + query.string() + "\"" + from_index + " --hops 1 --direction out"
+    ));
+    EXPECT_EQ(hops_result.exit_code, 0) << hops_result.output;
+    EXPECT_EQ(hops_result.output,
+              "chr1\t0\t50\n"
+              "chr1\t10\t20\tchr1\t0\t50\tchr1\t900\t950\t1\n");
+}
+
 TEST_F(CLIIntersectE2ETest, GffIntersectUniquePrintsTheQueriesWithAHit) {
     // The two queries on chr1 overlap a gene, the one on chr2 does not. A GFF
     // query (1-based) prints the same 0-based, half-open rows as a BED query.
