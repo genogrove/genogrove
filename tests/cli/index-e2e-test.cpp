@@ -230,35 +230,39 @@ TEST_F(CLIIndexE2ETest, IndexSortedFlagProducesSameRecordCount) {
     EXPECT_EQ(grove.indexed_vertex_count(), 3u);
 }
 
-TEST_F(CLIIndexE2ETest, IndexSortedFlagRejectsUnsortedInput) {
-    // The third record starts before the second one.
-    const fs::path unsorted = tmp_output.parent_path() / "genogrove_e2e_unsorted.bed";
-    std::ofstream(unsorted) << "chr1\t100\t200\nchr1\t300\t400\nchr1\t250\t260\n";
-    auto result = run_command(cli(
-        "idx -k 3 \"" + unsorted.string() + "\" -s -o \"" + tmp_output.string() + "\""
-    ));
-    fs::remove(unsorted);
-    EXPECT_NE(result.exit_code, 0);
-    EXPECT_NE(result.output.find("not sorted"), std::string::npos) << result.output;
-    EXPECT_NE(result.output.find("chr1\t250\t260"), std::string::npos) << result.output;
-    EXPECT_FALSE(fs::exists(tmp_output));
+TEST_F(CLIIndexE2ETest, IndexSortedFlagRejectsARecordWithASmallerStart) {
+    // First file: the last record starts before the one before it. Second file: chr1 comes
+    // back after chr2 with a smaller start; the order is checked for each chromosome.
+    const fs::path bed = tmp_dir / "unsorted.bed";
+    for (const std::string& records : {"chr1\t100\t200\nchr1\t300\t400\nchr1\t250\t260\n",
+                                       "chr1\t300\t400\nchr2\t50\t60\nchr1\t250\t260\n"}) {
+        write_file(bed, records);
+        auto result = run_command(cli(
+            "idx -k 3 \"" + bed.string() + "\" -s -o \"" + tmp_output.string() + "\""
+        ));
+        EXPECT_NE(result.exit_code, 0) << records;
+        EXPECT_NE(result.output.find("not sorted"), std::string::npos) << result.output;
+        EXPECT_NE(result.output.find("chr1\t250\t260 comes after start 300"),
+                  std::string::npos) << result.output;
+        EXPECT_FALSE(fs::exists(tmp_output)) << records;
+    }
 }
 
-TEST_F(CLIIndexE2ETest, IndexSortedFlagAcceptsEqualIntervalsAndAChromosomeThatComesBack) {
-    // The order is checked for each chromosome: chr1 goes on after chr2.
-    const fs::path sorted = tmp_output.parent_path() / "genogrove_e2e_sorted_runs.bed";
-    std::ofstream(sorted) << "chr1\t100\t200\nchr1\t100\t200\nchr2\t50\t60\nchr1\t300\t400\n";
+TEST_F(CLIIndexE2ETest, IndexSortedFlagAcceptsInputSortedByStartOnly) {
+    // Same start with a smaller end, an equal interval, and chr1 that goes on after chr2.
+    const fs::path bed = tmp_dir / "sorted_by_start.bed";
+    write_file(bed, "chr1\t100\t500\nchr1\t100\t200\nchr1\t100\t200\nchr2\t50\t60\n"
+                    "chr1\t300\t400\n");
     auto result = run_command(cli(
-        "idx -k 3 \"" + sorted.string() + "\" -s -o \"" + tmp_output.string() + "\""
+        "idx -k 3 \"" + bed.string() + "\" -s -o \"" + tmp_output.string() + "\""
     ));
-    fs::remove(sorted);
     EXPECT_EQ(result.exit_code, 0) << result.output;
     ASSERT_TRUE(fs::exists(tmp_output));
 
     std::ifstream in(tmp_output, std::ios::binary);
     (void)gio::gg_header::read(in);
     auto grove = read_bed_grove(in);
-    EXPECT_EQ(grove.indexed_vertex_count(), 4u);
+    EXPECT_EQ(grove.indexed_vertex_count(), 5u);
 }
 
 // ==========================================
