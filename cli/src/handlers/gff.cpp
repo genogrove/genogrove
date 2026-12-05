@@ -347,7 +347,8 @@ std::vector<key_ptr> insert_records(grove_t& grove, gff_model& model) {
         for(const std::size_t i : members) {
             batch.emplace_back(intervals[i], std::move(record(i)));
         }
-        const auto inserted = grove.insert_data(seqid, batch, ggs::sorted, ggs::bulk);
+        const auto inserted =
+            grove.insert_data(seqid, std::move(batch), ggs::sorted, ggs::bulk);
         for(std::size_t k = 0; k < members.size(); ++k) {
             keys[members[k]] = inserted[k];
         }
