@@ -59,6 +59,7 @@ public:
      * @note CRITICAL PRECONDITION (append mode): All keys must be strictly greater
      *       than any existing key in the index
      * @note This is the fastest bulk insert - skips both sorting and sorted checking
+     * @note The data of an rvalue container (`std::move(data)`) is moved into the grove
      * @warning The append-mode precondition is the caller's responsibility and is
      *          NOT enforced: appending a key that is not strictly greater than the
      *          existing maximum silently corrupts B+ tree ordering, so later
@@ -70,7 +71,7 @@ public:
      */
     template<typename Container>
     std::vector<gdt::key<key_type, data_type>*> insert_data(std::string_view index,
-        const Container& data, sorted_t, bulk_t)
+        Container&& data, sorted_t, bulk_t)
         requires (!std::is_void_v<data_type> &&
                  std::ranges::forward_range<Container> && std::ranges::sized_range<Container>) {
         std::vector<gdt::key<key_type, data_type>*> inserted_keys;
@@ -94,7 +95,8 @@ public:
                 this->rightmost_nodes.erase(index_key);
             }
 
-            auto [new_root, keys] = build_tree_bottom_up(index_key, data);
+            auto [new_root, keys] =
+                build_tree_bottom_up(index_key, std::forward<Container>(data));
             if (new_root != nullptr) {
                 this->root_nodes[index_key] = new_root;
             }
@@ -113,9 +115,8 @@ public:
         node<key_type, data_type>* current_node = rightmost_node;
         inserted_keys.reserve(data.size());
 
-        for (const auto& [key_value, data_value] : data) {
-            gdt::key<key_type, data_type> key(key_value, data_value);
-            auto* key_ptr = allocate_key(key);
+        for (auto& record : data) {
+            auto* key_ptr = allocate_record<Container>(record);
             current_node->insert_key_ptr(key_ptr);
             ++this->leaf_key_count;
             this->track_owned(key_ptr);
@@ -180,7 +181,7 @@ public:
             [](const auto& a, const auto& b) { return a.first < b.first; });
 
         // Use sorted bulk insert
-        return insert_data(index, data, sorted, bulk);
+        return insert_data(index, std::move(data), sorted, bulk);
     }
 
     /**
@@ -224,6 +225,23 @@ private:
     gdt::key<key_type, data_type>* allocate_key(const gdt::key<key_type, data_type>& key) {
         key_storage.push_back(key);
         return &key_storage.back();
+    }
+
+    gdt::key<key_type, data_type>* allocate_key(gdt::key<key_type, data_type>&& key) {
+        key_storage.push_back(std::move(key));
+        return &key_storage.back();
+    }
+
+    /// Allocate the key of one (key, data) record of a bulk list. The data is moved out of
+    /// the record when the list is an rvalue (`Container` is not a reference).
+    template<typename Container, typename Record>
+    gdt::key<key_type, data_type>* allocate_record(Record& record) {
+        if constexpr (std::is_lvalue_reference_v<Container>) {
+            return allocate_key(gdt::key<key_type, data_type>(record.first, record.second));
+        } else {
+            return allocate_key(
+                gdt::key<key_type, data_type>(record.first, std::move(record.second)));
+        }
     }
 
     /**
@@ -597,7 +615,7 @@ private:
      */
     template<typename Container>
     std::pair<node<key_type, data_type>*, std::vector<gdt::key<key_type, data_type>*>>
-    build_tree_bottom_up(std::string_view index, const Container& data)
+    build_tree_bottom_up(std::string_view index, Container&& data)
         requires (!std::is_void_v<data_type> &&
                  std::ranges::forward_range<Container> && std::ranges::sized_range<Container>) {
 
@@ -623,8 +641,7 @@ private:
 
             const size_t keys_in_this_leaf = leaf_dist.count_for(leaf_idx);
             for (size_t i = 0; i < keys_in_this_leaf; ++i) {
-                gdt::key<key_type, data_type> key(it->first, it->second);
-                auto* key_ptr = allocate_key(key);
+                auto* key_ptr = allocate_record<Container>(*it);
                 ++this->leaf_key_count;
                 leaf->get_keys().push_back(key_ptr);
                 inserted_keys.push_back(key_ptr);

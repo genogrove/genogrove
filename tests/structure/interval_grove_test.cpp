@@ -129,6 +129,55 @@ TEST(interval_grove_unsorted_insert, deep_tree_stays_globally_sorted) {
 }
 
 // =============================================================================
+// Bulk insert: a list that the caller gives away is moved, a kept list is copied
+// =============================================================================
+
+// The text is longer than the buffer inside a std::string, so a move takes it
+// out of the list and a wrong move shows as wrong or empty text.
+TEST(interval_grove_bulk_insert, rvalue_list_is_moved_and_lvalue_list_is_kept) {
+    constexpr int order = 3;
+    constexpr int batch = 20;
+    using record_list = std::vector<std::pair<gdt::interval, std::string>>;
+
+    const auto text = [](int i) {
+        return "record text that does not fit into a short string " + std::to_string(i);
+    };
+    const auto make_list = [&](int first) {
+        record_list list;
+        for (int i = first; i < first + batch; ++i) {
+            list.emplace_back(gdt::interval(i * 100, i * 100 + 50), text(i));
+        }
+        return list;
+    };
+
+    gst::grove<gdt::interval, std::string> grove(order);
+
+    record_list kept_build = make_list(0);
+    grove.insert_data("chr1", kept_build, gst::sorted, gst::bulk);  // bottom-up build
+    EXPECT_EQ(kept_build, make_list(0));
+
+    record_list kept_append = make_list(batch);
+    grove.insert_data("chr1", kept_append, gst::sorted, gst::bulk);  // append
+    EXPECT_EQ(kept_append, make_list(batch));
+
+    grove.insert_data("chr1", make_list(2 * batch), gst::sorted, gst::bulk);  // append
+    grove.insert_data("chr2", make_list(0), gst::sorted, gst::bulk);  // bottom-up build
+    grove.insert_data("chr3", make_list(0), gst::bulk);  // sorts, then bottom-up build
+
+    const auto expect_text = [&](const std::string& index, int count) {
+        validate_grove_index(grove, index, order);
+        for (int i = 0; i < count; ++i) {
+            const auto result = grove.intersect(gdt::interval(i * 100, i * 100 + 50), index);
+            ASSERT_EQ(result.get_keys().size(), 1u) << index << " record " << i;
+            EXPECT_EQ(result.get_keys()[0]->get_data(), text(i)) << index << " record " << i;
+        }
+    };
+    expect_text("chr1", 3 * batch);
+    expect_text("chr2", batch);
+    expect_text("chr3", batch);
+}
+
+// =============================================================================
 // Example: How to add a new data type in the future (SUPER EASY!)
 // =============================================================================
 
