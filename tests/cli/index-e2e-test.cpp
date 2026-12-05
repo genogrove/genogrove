@@ -234,8 +234,8 @@ TEST_F(CLIIndexE2ETest, IndexSortedFlagRejectsARecordWithASmallerStart) {
     // First file: the last record starts before the one before it. Second file: chr1 comes
     // back after chr2 with a smaller start; the order is checked for each chromosome.
     const fs::path bed = tmp_dir / "unsorted.bed";
-    for (const std::string& records : {"chr1\t100\t200\nchr1\t300\t400\nchr1\t250\t260\n",
-                                       "chr1\t300\t400\nchr2\t50\t60\nchr1\t250\t260\n"}) {
+    for (const char* records : {"chr1\t100\t200\nchr1\t300\t400\nchr1\t250\t260\n",
+                                "chr1\t300\t400\nchr2\t50\t60\nchr1\t250\t260\n"}) {
         write_file(bed, records);
         auto result = run_command(cli(
             "idx -k 3 \"" + bed.string() + "\" -s -o \"" + tmp_output.string() + "\""
