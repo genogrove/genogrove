@@ -79,17 +79,33 @@ void grove_insert(
     using record_list = std::vector<std::pair<gdt::interval, bed_record>>;
     std::map<std::string, record_list> records_by_chrom;
     record_list* chrom_records = nullptr;
+    // With `sorted`: the last start of each chromosome. A record with a smaller start would go
+    // into the last leaf all the same, and the tree would be wrong. The ends need no order:
+    // the search uses only the order of the starts.
+    std::map<std::string, size_t> last_start_by_chrom;
+    size_t* chrom_last_start = nullptr;
     for (const auto& entry : reader) {
         gdt::interval iv = entry.to_interval();
         if (last_chrom.empty() || entry.chrom != last_chrom) {
             last_chrom = entry.chrom;
             chrom_id = chrom_registry::instance().intern(entry.chrom);
-            if (!sorted) {
+            if (sorted) {
+                chrom_last_start =
+                    &last_start_by_chrom.try_emplace(entry.chrom, entry.start).first->second;
+            } else {
                 chrom_records = &records_by_chrom[entry.chrom];
             }
         }
         bed_record record{chrom_id, std::string(reader.extra_fields())};
         if (sorted) {
+            if (entry.start < *chrom_last_start) {
+                throw std::runtime_error(
+                    "Error: the input is not sorted by start (-s/--sorted): " + entry.chrom +
+                    "\t" + std::to_string(entry.start) + "\t" + std::to_string(entry.end) +
+                    " comes after start " + std::to_string(*chrom_last_start) +
+                    "; sort the file or run without -s");
+            }
+            *chrom_last_start = entry.start;
             add_name(name_map,
                      grove.insert_data(entry.chrom, iv, std::move(record), ggs::sorted));
         } else {
