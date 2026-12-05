@@ -59,7 +59,9 @@ public:
      * @note CRITICAL PRECONDITION (append mode): All keys must be strictly greater
      *       than any existing key in the index
      * @note This is the fastest bulk insert - skips both sorting and sorted checking
-     * @note The data of an rvalue container (`std::move(data)`) is moved into the grove
+     * @note The data of an rvalue container that owns its records (`std::move(data)`) is
+     *       moved into the grove: the container is left with moved-from data, also when the
+     *       insert throws. An lvalue, a view or a std::span is copied and stays unchanged.
      * @warning The append-mode precondition is the caller's responsibility and is
      *          NOT enforced: appending a key that is not strictly greater than the
      *          existing maximum silently corrupts B+ tree ordering, so later
@@ -227,21 +229,17 @@ private:
         return &key_storage.back();
     }
 
-    gdt::key<key_type, data_type>* allocate_key(gdt::key<key_type, data_type>&& key) {
-        key_storage.push_back(std::move(key));
-        return &key_storage.back();
-    }
-
     /// Allocate the key of one (key, data) record of a bulk list. The data is moved out of
-    /// the record when the list is an rvalue (`Container` is not a reference).
+    /// the record only when `Container` is an rvalue that owns its records. An lvalue
+    /// reference, a view and a borrowed range (std::span) refer to a list the caller keeps.
     template<typename Container, typename Record>
     gdt::key<key_type, data_type>* allocate_record(Record& record) {
-        if constexpr (std::is_lvalue_reference_v<Container>) {
-            return allocate_key(gdt::key<key_type, data_type>(record.first, record.second));
+        if constexpr (std::ranges::borrowed_range<Container> || std::ranges::view<Container>) {
+            key_storage.emplace_back(record.first, record.second);
         } else {
-            return allocate_key(
-                gdt::key<key_type, data_type>(record.first, std::move(record.second)));
+            key_storage.emplace_back(record.first, std::move(record.second));
         }
+        return &key_storage.back();
     }
 
     /**
