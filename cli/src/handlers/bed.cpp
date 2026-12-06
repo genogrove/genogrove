@@ -60,6 +60,38 @@ void add_name(name_to_key_map* name_map, gdt::key<gdt::interval, bed_record>* ke
     }
 }
 
+// The records of one chromosome that are not in the grove yet.
+struct pending_chrom {
+    std::vector<std::pair<gdt::interval, bed_record>> records;
+    bool built = false;
+};
+
+// A run of this many records shows that the file is grouped by chromosome. A shorter run
+// (a shuffled file) must not start a tree: all later records would go in one by one.
+constexpr size_t min_eager_run = 16384;
+
+// Put the records of one chromosome into the grove and free the list. The first call builds
+// the tree in one step. A chromosome that comes back later in the file has a tree already,
+// and the bulk insert cannot merge into it, so those records go in one by one.
+void flush(ggs::grove<gdt::interval, bed_record, std::string>& grove, const std::string& chrom,
+           pending_chrom& pending, name_to_key_map* name_map) {
+    if (pending.records.empty()) {
+        return;
+    }
+    if (!pending.built) {
+        for (auto* key_ptr : grove.insert_data(chrom, std::move(pending.records), ggs::bulk)) {
+            add_name(name_map, key_ptr);
+        }
+        pending.built = true;
+    } else {
+        for (auto& [iv, record] : pending.records) {
+            add_name(name_map, grove.insert_data(chrom, iv, std::move(record)));
+        }
+    }
+    // A swap gives the memory back; clear() or `= {}` can keep it.
+    decltype(pending.records)().swap(pending.records);
+}
+
 } // namespace
 
 void grove_insert(
@@ -74,11 +106,11 @@ void grove_insert(
     std::string last_chrom;
     uint32_t chrom_id = 0;
     // Without `sorted`: one list for each chromosome, and one bulk build for each list. This
-    // is much faster than one insert for each record, but the records are in memory two times
-    // while a tree is built.
-    using record_list = std::vector<std::pair<gdt::interval, bed_record>>;
-    std::map<std::string, record_list> records_by_chrom;
-    record_list* chrom_records = nullptr;
+    // is much faster than one insert for each record. A tree is built when the run of its
+    // chromosome ends, so a file that is grouped by chromosome has one long list in memory.
+    std::map<std::string, pending_chrom> pending_by_chrom;
+    pending_chrom* pending = nullptr;
+    size_t run_length = 0;
     // With `sorted`: the last start of each chromosome. A record with a smaller start would go
     // into the last leaf all the same, and the tree would be wrong. The ends need no order:
     // the search uses only the order of the starts.
@@ -87,13 +119,17 @@ void grove_insert(
     for (const auto& entry : reader) {
         gdt::interval iv = entry.to_interval();
         if (last_chrom.empty() || entry.chrom != last_chrom) {
+            if (pending && (run_length >= min_eager_run || pending->built)) {
+                flush(grove, last_chrom, *pending, name_map);
+            }
+            run_length = 0;
             last_chrom = entry.chrom;
             chrom_id = chrom_registry::instance().intern(entry.chrom);
             if (sorted) {
                 chrom_last_start =
                     &last_start_by_chrom.try_emplace(entry.chrom, entry.start).first->second;
             } else {
-                chrom_records = &records_by_chrom[entry.chrom];
+                pending = &pending_by_chrom[entry.chrom];
             }
         }
         bed_record record{chrom_id, std::string(reader.extra_fields())};
@@ -109,13 +145,12 @@ void grove_insert(
             add_name(name_map,
                      grove.insert_data(entry.chrom, iv, std::move(record), ggs::sorted));
         } else {
-            chrom_records->emplace_back(iv, std::move(record));
+            pending->records.emplace_back(iv, std::move(record));
+            ++run_length;
         }
     }
-    for (auto& [chrom, records] : records_by_chrom) {
-        for (auto* key_ptr : grove.insert_data(chrom, std::move(records), ggs::bulk)) {
-            add_name(name_map, key_ptr);
-        }
+    for (auto& [chrom, chrom_pending] : pending_by_chrom) {
+        flush(grove, chrom, chrom_pending, name_map);
     }
 }
 

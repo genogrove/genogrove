@@ -488,6 +488,61 @@ TEST_F(CLIIntersectE2ETest, UnsortedBedTargetIsSortedByTheBuild) {
               "chr1\t10\t20\tchr1\t0\t50\tchr1\t900\t950\t1\n");
 }
 
+TEST_F(CLIIntersectE2ETest, BedChromosomeThatComesBackAfterItsTreeIsBuilt) {
+    // The first run of chr1 is long, so its tree is built when chr2 starts. The second run
+    // of chr1 goes into that tree; the two short runs of chr2 are built as one list.
+    const fs::path target = tmp_dir / "runs.bed";
+    const fs::path links = tmp_dir / "runs_links.tsv";
+    const fs::path query = tmp_dir / "runs_query.bed";
+    constexpr int long_run = 20000;
+    std::string records;
+    for (int i = long_run - 1; i >= 0; --i) {
+        records += "chr1\t" + std::to_string(i * 10) + "\t" + std::to_string(i * 10 + 5) +
+                   "\ta" + std::to_string(i) + "\n";
+    }
+    records += "chr2\t300\t310\tc0\nchr2\t100\t110\tc1\nchr2\t200\t210\tc2\n";
+    records += "chr1\t5006\t5009\tlate1\nchr1\t106\t109\tlate0\n";
+    records += "chr2\t150\t160\tc3\nchr2\t50\t60\tc4\n";
+    write_file(target, records);
+    write_file(links, "late0\tc4\n");
+    auto idx_result = run_command(cli(
+        "idx -k 3 \"" + target.string() + "\" --links \"" + links.string() +
+        "\" -o \"" + tmp_index.string() + "\""
+    ));
+    ASSERT_EQ(idx_result.exit_code, 0) << idx_result.output;
+    const std::string from_target = " -k 3 -t \"" + target.string() + "\"";
+    const std::string from_index = " -i \"" + tmp_index.string() + "\"";
+
+    for (const std::string& where : {from_target, from_index, from_index + " --in-place"}) {
+        write_file(query, "chr1\t0\t200000\nchr2\t0\t1000\n");
+        const std::string count = cli("isec -c -q \"" + query.string() + "\"" + where);
+        auto count_result = run_command(count);
+        EXPECT_EQ(count_result.exit_code, 0) << count;
+        EXPECT_EQ(count_result.output,
+                  "chr1\t0\t200000\t" + std::to_string(long_run + 2) + "\nchr2\t0\t1000\t5\n")
+            << count;
+
+        write_file(query, "chr1\t100\t130\nchr2\t0\t170\n");
+        const std::string rows = cli("isec -q \"" + query.string() + "\"" + where);
+        auto rows_result = run_command(rows);
+        EXPECT_EQ(rows_result.exit_code, 0) << rows;
+        EXPECT_EQ(rows_result.output,
+                  "chr1\t100\t105\nchr1\t106\t109\nchr1\t110\t115\nchr1\t120\t125\n"
+                  "chr2\t50\t60\nchr2\t100\t110\nchr2\t150\t160\n")
+            << rows;
+    }
+
+    // A record of the second run of chr1 is in the name table of --links.
+    write_file(query, "chr1\t107\t108\n");
+    auto hops_result = run_command(cli(
+        "isec -q \"" + query.string() + "\"" + from_index + " --hops 1 --direction out"
+    ));
+    EXPECT_EQ(hops_result.exit_code, 0) << hops_result.output;
+    EXPECT_EQ(hops_result.output,
+              "chr1\t106\t109\n"
+              "chr1\t107\t108\tchr1\t106\t109\tchr2\t50\t60\t1\n");
+}
+
 TEST_F(CLIIntersectE2ETest, GffIntersectUniquePrintsTheQueriesWithAHit) {
     // The two queries on chr1 overlap a gene, the one on chr2 does not. A GFF
     // query (1-based) prints the same 0-based, half-open rows as a BED query.
