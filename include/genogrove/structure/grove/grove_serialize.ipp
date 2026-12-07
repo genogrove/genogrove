@@ -189,15 +189,18 @@ private:
     // key_to_id as it's assigned.
     [[nodiscard]] serialize_layout assign_serialize_layout() const {
         serialize_layout layout;
+        // Only an edge reads key_to_id. Without edges it stays empty: one entry for each key
+        // costs about a third of the write time of a large grove.
+        const bool has_edges = graph_data.edge_count() > 0;
 
-        auto assign = [&](const node<key_type, data_type>* n, auto&& self) -> void {
+        auto assign =[&](const node<key_type, data_type>* n, auto&& self) -> void {
             detail::block_id id = static_cast<detail::block_id>(layout.node_blocks.size());
             layout.node_to_block[n] = id;
             layout.node_blocks.push_back(n);
             if (n->get_is_leaf()) {
                 const auto& ks = n->get_keys();
                 layout.leaf_keys_total += ks.size();
-                for (uint32_t i = 0; i < ks.size(); ++i) {
+                for (uint32_t i = 0; has_edges && i < ks.size(); ++i) {
                     layout.key_to_id[ks[i]] = {id, i};
                 }
             } else {
@@ -220,7 +223,7 @@ private:
         for (size_t start = 0; start < external_key_storage.size(); start += ext_chunk) {
             size_t end = std::min(start + static_cast<size_t>(ext_chunk), external_key_storage.size());
             detail::block_id id = layout.ext_block_begin + static_cast<detail::block_id>(layout.ext_ranges.size());
-            for (size_t j = start; j < end; ++j) {
+            for (size_t j = start; has_edges && j < end; ++j) {
                 layout.key_to_id[&external_key_storage[j]] = {id, static_cast<uint32_t>(j - start)};
             }
             layout.ext_ranges.emplace_back(start, end);
