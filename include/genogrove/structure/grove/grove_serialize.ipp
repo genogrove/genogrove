@@ -169,8 +169,8 @@ private:
 
     // Block/key id assignment plus everything the write phases need: which
     // node owns which block id, where each key (indexed or external) lives as
-    // (block_id, slot), per-index root block ids, and the external-key chunk
-    // ranges.
+    // (block_id, slot) when the graph has edges, per-index root block ids, and
+    // the external-key chunk ranges.
     struct serialize_layout {
         std::unordered_map<const node<key_type, data_type>*, detail::block_id> node_to_block;
         std::vector<const node<key_type, data_type>*> node_blocks;  // block_id -> node
@@ -185,10 +185,13 @@ private:
     // Walks every index's tree in DFS pre-order to assign block ids (node
     // blocks first, per index in root_nodes iteration order), then
     // distributes external keys into fixed-size chunks (#484) to assign their
-    // block ids. Every key's global id — (block_id, slot) — is recorded in
-    // key_to_id as it's assigned.
+    // block ids. When the graph has edges, every key's global id — (block_id,
+    // slot) — is recorded in key_to_id as it's assigned.
     [[nodiscard]] serialize_layout assign_serialize_layout() const {
         serialize_layout layout;
+        // Only an edge reads key_to_id. Without edges it stays empty: one entry for each key
+        // is expensive for a large grove.
+        const bool has_edges = graph_data.edge_count() > 0;
 
         auto assign = [&](const node<key_type, data_type>* n, auto&& self) -> void {
             detail::block_id id = static_cast<detail::block_id>(layout.node_blocks.size());
@@ -197,8 +200,10 @@ private:
             if (n->get_is_leaf()) {
                 const auto& ks = n->get_keys();
                 layout.leaf_keys_total += ks.size();
-                for (uint32_t i = 0; i < ks.size(); ++i) {
-                    layout.key_to_id[ks[i]] = {id, i};
+                if (has_edges) {
+                    for (uint32_t i = 0; i < ks.size(); ++i) {
+                        layout.key_to_id[ks[i]] = {id, i};
+                    }
                 }
             } else {
                 for (const auto* child : n->get_children()) {
@@ -220,8 +225,11 @@ private:
         for (size_t start = 0; start < external_key_storage.size(); start += ext_chunk) {
             size_t end = std::min(start + static_cast<size_t>(ext_chunk), external_key_storage.size());
             detail::block_id id = layout.ext_block_begin + static_cast<detail::block_id>(layout.ext_ranges.size());
-            for (size_t j = start; j < end; ++j) {
-                layout.key_to_id[&external_key_storage[j]] = {id, static_cast<uint32_t>(j - start)};
+            if (has_edges) {
+                for (size_t j = start; j < end; ++j) {
+                    layout.key_to_id[&external_key_storage[j]] = {
+                        id, static_cast<uint32_t>(j - start)};
+                }
             }
             layout.ext_ranges.emplace_back(start, end);
         }
