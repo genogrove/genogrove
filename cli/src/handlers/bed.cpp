@@ -5,6 +5,7 @@
 
 #include <handlers/bed.hpp>
 
+#include <algorithm>
 #include <map>
 #include <utility>
 #include <vector>
@@ -72,7 +73,8 @@ constexpr size_t min_eager_run = 16384;
 
 // Put the records of one chromosome into the grove and free the list. The first call builds
 // the tree in one step. A chromosome that comes back later in the file has a tree already,
-// and the bulk insert cannot merge into it, so those records go in one by one.
+// and the bulk insert cannot merge into it, so those records go in one by one. They are
+// sorted first: inserts in sorted order are about three times faster than in file order.
 void flush(ggs::grove<gdt::interval, bed_record, std::string>& grove, const std::string& chrom,
            pending_chrom& pending, name_to_key_map* name_map) {
     if (pending.records.empty()) {
@@ -84,6 +86,8 @@ void flush(ggs::grove<gdt::interval, bed_record, std::string>& grove, const std:
         }
         pending.built = true;
     } else {
+        std::sort(pending.records.begin(), pending.records.end(),
+                  [](const auto& a, const auto& b) { return a.first < b.first; });
         for (auto& [iv, record] : pending.records) {
             add_name(name_map, grove.insert_data(chrom, iv, std::move(record)));
         }
@@ -106,8 +110,8 @@ void grove_insert(
     std::string last_chrom;
     uint32_t chrom_id = 0;
     // Without `sorted`: one list for each chromosome, and one bulk build for each list. This
-    // is much faster than one insert for each record. A tree is built when the run of its
-    // chromosome ends, so a file that is grouped by chromosome has one long list in memory.
+    // is much faster than one insert for each record. A list goes into the grove when a long
+    // run of its chromosome ends, or at the end of the file.
     std::map<std::string, pending_chrom> pending_by_chrom;
     pending_chrom* pending = nullptr;
     size_t run_length = 0;
@@ -119,7 +123,7 @@ void grove_insert(
     for (const auto& entry : reader) {
         gdt::interval iv = entry.to_interval();
         if (last_chrom.empty() || entry.chrom != last_chrom) {
-            if (pending && (run_length >= min_eager_run || pending->built)) {
+            if (pending && run_length >= min_eager_run) {
                 flush(grove, last_chrom, *pending, name_map);
             }
             run_length = 0;

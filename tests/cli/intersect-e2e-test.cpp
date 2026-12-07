@@ -490,18 +490,21 @@ TEST_F(CLIIntersectE2ETest, UnsortedBedTargetIsSortedByTheBuild) {
 
 TEST_F(CLIIntersectE2ETest, BedChromosomeThatComesBackAfterItsTreeIsBuilt) {
     // The first run of chr1 is long, so its tree is built when chr2 starts. The second run
-    // of chr1 goes into that tree; the two short runs of chr2 are built as one list.
+    // of chr1 goes into that tree (below its minimum, in the middle, above its maximum); the
+    // two short runs of chr2 are built as one list. `long_run` must stay above
+    // `min_eager_run` in cli/src/handlers/bed.cpp (16384), or no tree is built early.
     const fs::path target = tmp_dir / "runs.bed";
     const fs::path links = tmp_dir / "runs_links.tsv";
     const fs::path query = tmp_dir / "runs_query.bed";
     constexpr int long_run = 20000;
     std::string records;
     for (int i = long_run - 1; i >= 0; --i) {
-        records += "chr1\t" + std::to_string(i * 10) + "\t" + std::to_string(i * 10 + 5) +
-                   "\ta" + std::to_string(i) + "\n";
+        records += "chr1\t" + std::to_string(1000 + i * 10) + "\t" +
+                   std::to_string(1000 + i * 10 + 5) + "\ta" + std::to_string(i) + "\n";
     }
     records += "chr2\t300\t310\tc0\nchr2\t100\t110\tc1\nchr2\t200\t210\tc2\n";
-    records += "chr1\t5006\t5009\tlate1\nchr1\t106\t109\tlate0\n";
+    records += "chr1\t300000\t300005\thigh\nchr1\t6006\t6009\tlate1\n";
+    records += "chr1\t1106\t1109\tlate0\nchr1\t5\t9\tlow\n";
     records += "chr2\t150\t160\tc3\nchr2\t50\t60\tc4\n";
     write_file(target, records);
     write_file(links, "late0\tc4\n");
@@ -514,33 +517,45 @@ TEST_F(CLIIntersectE2ETest, BedChromosomeThatComesBackAfterItsTreeIsBuilt) {
     const std::string from_index = " -i \"" + tmp_index.string() + "\"";
 
     for (const std::string& where : {from_target, from_index, from_index + " --in-place"}) {
-        write_file(query, "chr1\t0\t200000\nchr2\t0\t1000\n");
+        write_file(query, "chr1\t0\t400000\nchr2\t0\t1000\n");
         const std::string count = cli("isec -c -q \"" + query.string() + "\"" + where);
         auto count_result = run_command(count);
         EXPECT_EQ(count_result.exit_code, 0) << count;
         EXPECT_EQ(count_result.output,
-                  "chr1\t0\t200000\t" + std::to_string(long_run + 2) + "\nchr2\t0\t1000\t5\n")
+                  "chr1\t0\t400000\t" + std::to_string(long_run + 4) + "\nchr2\t0\t1000\t5\n")
             << count;
 
-        write_file(query, "chr1\t100\t130\nchr2\t0\t170\n");
+        write_file(query, "chr1\t0\t20\nchr1\t1100\t1130\nchr1\t299990\t300010\nchr2\t0\t170\n");
         const std::string rows = cli("isec -q \"" + query.string() + "\"" + where);
         auto rows_result = run_command(rows);
         EXPECT_EQ(rows_result.exit_code, 0) << rows;
         EXPECT_EQ(rows_result.output,
-                  "chr1\t100\t105\nchr1\t106\t109\nchr1\t110\t115\nchr1\t120\t125\n"
+                  "chr1\t5\t9\n"
+                  "chr1\t1100\t1105\nchr1\t1106\t1109\nchr1\t1110\t1115\nchr1\t1120\t1125\n"
+                  "chr1\t300000\t300005\n"
                   "chr2\t50\t60\nchr2\t100\t110\nchr2\t150\t160\n")
             << rows;
     }
 
     // A record of the second run of chr1 is in the name table of --links.
-    write_file(query, "chr1\t107\t108\n");
+    write_file(query, "chr1\t1107\t1108\n");
     auto hops_result = run_command(cli(
         "isec -q \"" + query.string() + "\"" + from_index + " --hops 1 --direction out"
     ));
     EXPECT_EQ(hops_result.exit_code, 0) << hops_result.output;
     EXPECT_EQ(hops_result.output,
-              "chr1\t106\t109\n"
-              "chr1\t107\t108\tchr1\t106\t109\tchr2\t50\t60\t1\n");
+              "chr1\t1106\t1109\n"
+              "chr1\t1107\t1108\tchr1\t1106\t1109\tchr2\t50\t60\t1\n");
+
+    // A name of the first run that comes again in a later run is an error.
+    write_file(target, records + "chr1\t7006\t7009\ta5\n");
+    auto duplicate_result = run_command(cli(
+        "idx -k 3 \"" + target.string() + "\" --links \"" + links.string() +
+        "\" -o \"" + tmp_index.string() + "\""
+    ));
+    EXPECT_NE(duplicate_result.exit_code, 0);
+    EXPECT_NE(duplicate_result.output.find("duplicate BED name 'a5'"), std::string::npos)
+        << duplicate_result.output;
 }
 
 TEST_F(CLIIntersectE2ETest, GffIntersectUniquePrintsTheQueriesWithAHit) {

@@ -61,13 +61,13 @@ using name_to_key_map = handlers::name_to_key_map<bed_record>;
 
 // Insert BED file entries into an empty grove: the records of each chromosome
 // are collected and built into a tree in one step (bulk insert). A tree is built
-// when a long run of its chromosome ends, so a file grouped by chromosome has
-// one list in memory at a time; entries of a chromosome that comes back after
-// that are inserted one by one. When sorted is
-// true, each entry is appended directly, which needs less memory — an entry
-// that starts before the one before it on its chromosome throws
-// `std::runtime_error`. A grove that has keys already is not supported: the
-// bulk insert appends to a tree and does not check the order.
+// when a long run of its chromosome ends, so a file with long runs has one long
+// list in memory at a time; entries of a chromosome that comes back after that
+// are sorted and inserted one by one. When sorted is true, each entry is
+// appended directly, which needs less memory — an entry that starts before the
+// one before it on its chromosome throws `std::runtime_error`. A grove that has
+// keys already is not supported: the bulk insert appends to a tree and does not
+// check the order.
 //
 // When name_map is non-null, each inserted entry's column-4 name is recorded
 // alongside the key pointer returned by `insert_data()`. Records without a
