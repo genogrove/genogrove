@@ -132,10 +132,11 @@ install(EXPORT genogrove_targets
 ) # allows "find_package(genogrove)"
 
 # find_package(genogrove CONFIG) expects these file names.
+# A 0.x minor release can break the API: SameMinorVersion until 1.0, then SameMajorVersion.
 write_basic_package_version_file(
         "${CMAKE_CURRENT_BINARY_DIR}/genogrove-config-version.cmake"
         VERSION ${PROJECT_VERSION}
-        COMPATIBILITY SameMajorVersion
+        COMPATIBILITY SameMinorVersion
 )
 
 # create the package config file
