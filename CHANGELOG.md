@@ -43,6 +43,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`idx --gff-name-tag`**: the tags are in the links file now (see the tag column above). The option needed one tag on every record, so an exon could not be named. ([#664](https://github.com/genogrove/genogrove/issues/664), [#670](https://github.com/genogrove/genogrove/pull/670))
 
 ### Fixed
+- **`find_package` with a version accepts only the same minor version**: the package version file uses `SameMinorVersion`, not `SameMajorVersion`, because a 0.(x+1).0 release can break the API. A request for an older minor version (`0.27`), for the major version only (`0`), or for a range over two minor versions no longer accepts 0.28.0; change the request to `0.28`. A request without a version is accepted as before. ([#730](https://github.com/genogrove/genogrove/issues/730), [#731](https://github.com/genogrove/genogrove/pull/731))
 - **`.gff3` file extension**: `filetype_detector` reports a `*.gff3` or `*.gff3.gz` file as `filetype::GFF`. Before, only `.gff` was known, so `genogrove idx` refused a GENCODE or Ensembl GFF3 under its own name. ([#667](https://github.com/genogrove/genogrove/issues/667), [#666](https://github.com/genogrove/genogrove/pull/666))
 
 ## [0.27.3] - 2026-11-18
