@@ -135,7 +135,7 @@ install(EXPORT genogrove_targets
 write_basic_package_version_file(
         "${CMAKE_CURRENT_BINARY_DIR}/genogrove-config-version.cmake"
         VERSION ${PROJECT_VERSION}
-        COMPATIBILITY SameMajorVersion
+        COMPATIBILITY SameMinorVersion
 )
 
 # create the package config file
