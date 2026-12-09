@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.28.0] - 2026-12-08
+
+> **Breaking release: the BED and GFF/GTF indexes of the CLI have a new payload, and `gff_entry::attributes` is a new class.** A BED or GFF/GTF index written by 0.27.x and earlier can no longer be read. Re-create it with `genogrove idx`.
+
 ### Added
 - **`idx` builds a linked model from GFF/GTF input (breaking for GFF indexes)**: every key is in the tree. Genes, transcripts and other feature types have one key per line; each distinct exon is one key shared by its transcripts; `CDS`, UTR and codon lines are list entries on their transcript. Structure edges (`transcript`, `first:T1`, `next:T1,T2`) connect them. The file must have a line for every gene and every transcript (the layout of a GENCODE file); any other layout is an error for now. The `.gg` payload tag for GFF changes from `0x02` to `0x03`; an old flat GFF index is rejected and must be re-created. ([#664](https://github.com/genogrove/genogrove/issues/664), [#665](https://github.com/genogrove/genogrove/pull/665), [#675](https://github.com/genogrove/genogrove/issues/675), [#679](https://github.com/genogrove/genogrove/pull/679))
 - **Six-column GFF row and exon rows in `isec`**: a hit on a GFF/GTF index or target prints chromosome, start, end, type, id and strand (before: the first three only). An exon that overlaps the query is a row of its own, printed after each overlapping transcript that uses it, in 5′ → 3′ order; a shared exon can thus appear more than once. No option is necessary. ([#664](https://github.com/genogrove/genogrove/issues/664), [#668](https://github.com/genogrove/genogrove/pull/668), [#675](https://github.com/genogrove/genogrove/issues/675), [#679](https://github.com/genogrove/genogrove/pull/679))
